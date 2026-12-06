@@ -1,0 +1,26 @@
+pair,change_type,old_lines,new_lines,ground_truth_mappings,notes
+01_shopping_cart,insertion,5,8,5,Added a comment and an invalid-entry guard.
+02_temperature,deletion,5,4,5,Removed a diagnostic print; old line 4 maps to -1.
+03_attendance,modification,4,4,4,Updated guard condition and output formatting.
+04_user_profile,reordering,5,5,5,Reordered independent assignments.
+05_invoice,renaming,5,5,5,Renamed several variables without changing the structure.
+06_email_validation,insertion,4,6,4,Added type validation before the original check.
+07_grade_book,deletion,7,5,7,Removed two debug print lines.
+08_log_parser,modification,5,5,5,Changed delimiter and whitespace cleanup.
+09_task_queue,reordering,5,5,5,Reversed the order of independent computations.
+10_product_lookup,renaming,5,5,5,Renamed parameter and loop variable.
+11_payment,combined,5,7,5,Added a guard and renamed a local variable.
+12_playlist,combined,5,4,5,Reordered assignments and deleted a print.
+13_pagination,split,3,4,3,Split a semicolon-separated statement into two lines.
+14_coordinate,split,3,4,3,Split a tuple assignment into two assignment lines.
+15_report_header,split,3,5,3,Split a formatted-string assignment over three lines.
+16_configuration,insertion,4,6,4,Added post-processing bounds to configuration values.
+17_student_roster,deletion,7,6,7,Removed an unnecessary log inside a loop.
+18_bank_interest,modification,3,3,3,Changed the meaning of rate to percentage and rounded the result.
+19_search_filter,insertion,5,6,5,Inserted a comment without changing the correspondence of other lines.
+20_booking,renaming,5,5,5,Renamed variables in a reservation function.
+21_inventory,combined,7,8,7,Changed threshold and inserted a comment.
+22_password_rules,combined,5,6,5,"Modified minimum length, inserted a case rule, deleted log."
+23_file_reader,combined,5,6,5,Updated text encoding and inserted a line-ending cleanup.
+24_weather_summary,reordering,5,5,5,Reordered three independent statistics.
+25_notification,deletion,5,3,5,Removed two console outputs.
