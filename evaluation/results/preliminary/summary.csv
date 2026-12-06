@@ -1,0 +1,4 @@
+dataset,cases,total,correct,incorrect,accuracy
+new_dataset,25,120,86,34,71.67
+professor_eclipse,27,286,90,196,31.47
+combined,52,406,176,230,43.35
