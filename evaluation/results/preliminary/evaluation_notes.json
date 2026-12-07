@@ -1,0 +1,33 @@
+{
+  "mode": "real_predictions",
+  "evaluated_cases": 52,
+  "missing_prediction_cases": [],
+  "skipped_eclipse_cases": [
+    "ArrayReference_v1: self-comparison v1 excluded",
+    "asdf_v1: self-comparison v1 excluded",
+    "ASTResolving_v1: self-comparison v1 excluded",
+    "BaseTypes_v1: self-comparison v1 excluded",
+    "BuildPathsPropertyPage_v1: self-comparison v1 excluded",
+    "CompilationUnitDocumentProvider_v1: self-comparison v1 excluded",
+    "CPListLabelProvider_v1: self-comparison v1 excluded",
+    "DeltaProcessor_v1: self-comparison v1 excluded",
+    "DialogCustomize_v1: self-comparison v1 excluded",
+    "DirectoryDialog_v1: self-comparison v1 excluded",
+    "DoubleCache_v1: self-comparison v1 excluded",
+    "DoubleCache_v2: CHECKED is not TRUE",
+    "FontData_v1: self-comparison v1 excluded",
+    "GC_v1: self-comparison v1 excluded",
+    "GC2_v1: self-comparison v1 excluded",
+    "JavaCodeScanner_v1: self-comparison v1 excluded",
+    "JavaModelManager_v1: self-comparison v1 excluded",
+    "JavaPerspectiveFactory_v1: self-comparison v1 excluded",
+    "PluginSearchScope_v1: self-comparison v1 excluded",
+    "RefreshLocal_v1: self-comparison v1 excluded",
+    "ResourceCompareInput_v1: self-comparison v1 excluded",
+    "ResourceInfo_v1: self-comparison v1 excluded",
+    "SaveManager_v1: self-comparison v1 excluded",
+    "TabFolder_v1: self-comparison v1 excluded"
+  ],
+  "scoring": "one annotated old-line decision; accepted ALT or duplicate ORIG targets allowed; -1 correct only when ground truth -1",
+  "limitations": "unannotated old lines are excluded from the accuracy denominator; split lines require explicit multiple targets"
+}

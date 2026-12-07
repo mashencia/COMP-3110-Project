@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mappings pair="17" old_file="old.py" new_file="new.py">
+  <mapping old="1" new="1" />
+  <mapping old="2" new="2" />
+  <mapping old="3" new="3" />
+  <mapping old="4" new="-1" />
+  <mapping old="5" new="4" />
+  <mapping old="6" new="5" />
+  <mapping old="7" new="6" />
+</mappings>
