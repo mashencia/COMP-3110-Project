@@ -1,0 +1,847 @@
+[
+ {
+  "name": "new_buggy_lines",
+  "tests": "bug arrives with newly added lines",
+  "expected": {
+   "c3": "c1"
+  },
+  "commits": [
+   {
+    "id": "c0",
+    "msg": "initial",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c1",
+    "msg": "add average",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public double avg(int[] a) {",
+     "    return sum(a) / a.length;",
+     "}"
+    ]
+   },
+   {
+    "id": "c2",
+    "msg": "docs",
+    "lines": [
+     "// math helpers",
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public double avg(int[] a) {",
+     "    return sum(a) / a.length;",
+     "}"
+    ]
+   },
+   {
+    "id": "c3",
+    "msg": "fix integer division bug",
+    "lines": [
+     "// math helpers",
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public double avg(int[] a) {",
+     "    return (double) sum(a) / a.length;",
+     "}"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "modified_line",
+  "tests": "a later edit to an existing line introduces the bug",
+  "expected": {
+   "c3": "c1"
+  },
+  "commits": [
+   {
+    "id": "c0",
+    "msg": "initial",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c1",
+    "msg": "tweak loop",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i <= a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c2",
+    "msg": "add average",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i <= a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public double avg(int[] a) {",
+     "    return sum(a) / a.length;",
+     "}"
+    ]
+   },
+   {
+    "id": "c3",
+    "msg": "Fix off-by-one",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public double avg(int[] a) {",
+     "    return sum(a) / a.length;",
+     "}"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "first_commit",
+  "tests": "bug present since the first commit",
+  "expected": {
+   "c2": "c0"
+  },
+  "commits": [
+   {
+    "id": "c0",
+    "msg": "initial",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i <= a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c1",
+    "msg": "add average",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i <= a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public double avg(int[] a) {",
+     "    return sum(a) / a.length;",
+     "}"
+    ]
+   },
+   {
+    "id": "c2",
+    "msg": "fixed out of bounds",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public double avg(int[] a) {",
+     "    return sum(a) / a.length;",
+     "}"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "lines_shifted",
+  "tests": "many lines inserted above the buggy line",
+  "expected": {
+   "c3": "c1"
+  },
+  "commits": [
+   {
+    "id": "c0",
+    "msg": "initial",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c1",
+    "msg": "add max",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "    int best = 0;",
+     "    for (int v : a) best = Math.max(best, v);",
+     "    return best;",
+     "}"
+    ]
+   },
+   {
+    "id": "c2",
+    "msg": "add header",
+    "lines": [
+     "// a",
+     "// b",
+     "// c",
+     "import java.util.*;",
+     "",
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "    int best = 0;",
+     "    for (int v : a) best = Math.max(best, v);",
+     "    return best;",
+     "}"
+    ]
+   },
+   {
+    "id": "c3",
+    "msg": "bugfix: max of negatives",
+    "lines": [
+     "// a",
+     "// b",
+     "// c",
+     "import java.util.*;",
+     "",
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "    int best = Integer.MIN_VALUE;",
+     "    for (int v : a) best = Math.max(best, v);",
+     "    return best;",
+     "}"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "reindent_before_fix",
+  "tests": "whitespace-only commit between introduction and fix",
+  "expected": {
+   "c3": "c1"
+  },
+  "commits": [
+   {
+    "id": "c0",
+    "msg": "initial",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c1",
+    "msg": "add max",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "    int best = 0;",
+     "    for (int v : a) best = Math.max(best, v);",
+     "    return best;",
+     "}"
+    ]
+   },
+   {
+    "id": "c2",
+    "msg": "reformat",
+    "lines": [
+     "public int sum(int[] a) {",
+     "  int total = 0;",
+     "  for (int i = 0; i < a.length; i++) {",
+     "    total += a[i];",
+     "  }",
+     "  return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "  int best = 0;",
+     "  for (int v : a) best = Math.max(best, v);",
+     "  return best;",
+     "}"
+    ]
+   },
+   {
+    "id": "c3",
+    "msg": "fix max bug",
+    "lines": [
+     "public int sum(int[] a) {",
+     "  int total = 0;",
+     "  for (int i = 0; i < a.length; i++) {",
+     "    total += a[i];",
+     "  }",
+     "  return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "  int best = Integer.MIN_VALUE;",
+     "  for (int v : a) best = Math.max(best, v);",
+     "  return best;",
+     "}"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "reindent_inside_fix",
+  "tests": "fix also reindents untouched lines, which should be ignored",
+  "expected": {
+   "c2": "c1"
+  },
+  "commits": [
+   {
+    "id": "c0",
+    "msg": "initial",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c1",
+    "msg": "add max",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "    int best = 0;",
+     "    for (int v : a) best = Math.max(best, v);",
+     "    return best;",
+     "}"
+    ]
+   },
+   {
+    "id": "c2",
+    "msg": "fix max bug and reformat",
+    "lines": [
+     "public int sum(int[] a) {",
+     "  int total = 0;",
+     "  for (int i = 0; i < a.length; i++) {",
+     "    total += a[i];",
+     "  }",
+     "  return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "  int best = Integer.MIN_VALUE;",
+     "  for (int v : a) best = Math.max(best, v);",
+     "  return best;",
+     "}"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "comment_in_fix",
+  "tests": "fix also edits an older comment",
+  "expected": {
+   "c2": "c1"
+  },
+  "commits": [
+   {
+    "id": "c0",
+    "msg": "initial",
+    "lines": [
+     "// helpers",
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c1",
+    "msg": "add max",
+    "lines": [
+     "// helpers",
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "    int best = 0;",
+     "    for (int v : a) best = Math.max(best, v);",
+     "    return best;",
+     "}"
+    ]
+   },
+   {
+    "id": "c2",
+    "msg": "fix max bug",
+    "lines": [
+     "// math helpers",
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "    int best = Integer.MIN_VALUE;",
+     "    for (int v : a) best = Math.max(best, v);",
+     "    return best;",
+     "}"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "add_only_fix",
+  "tests": "fix only adds a guard (limitation of deleted-line tracing)",
+  "expected": {
+   "c2": "c1"
+  },
+  "commits": [
+   {
+    "id": "c0",
+    "msg": "initial",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c1",
+    "msg": "add average",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public double avg(int[] a) {",
+     "    return sum(a) / a.length;",
+     "}"
+    ]
+   },
+   {
+    "id": "c2",
+    "msg": "fix crash on empty array",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public double avg(int[] a) {",
+     "    if (a.length == 0) return 0;",
+     "    return sum(a) / a.length;",
+     "}"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "moved_method",
+  "tests": "buggy method is moved before being fixed",
+  "expected": {
+   "c3": "c1"
+  },
+  "commits": [
+   {
+    "id": "c0",
+    "msg": "initial",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c1",
+    "msg": "add max",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "    int best = 0;",
+     "    for (int v : a) best = Math.max(best, v);",
+     "    return best;",
+     "}"
+    ]
+   },
+   {
+    "id": "c2",
+    "msg": "reorder methods",
+    "lines": [
+     "",
+     "public int max(int[] a) {",
+     "    int best = 0;",
+     "    for (int v : a) best = Math.max(best, v);",
+     "    return best;",
+     "}",
+     "",
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c3",
+    "msg": "fix max bug",
+    "lines": [
+     "",
+     "public int max(int[] a) {",
+     "    int best = Integer.MIN_VALUE;",
+     "    for (int v : a) best = Math.max(best, v);",
+     "    return best;",
+     "}",
+     "",
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "split_line",
+  "tests": "buggy line is split across two lines before the fix",
+  "expected": {
+   "c3": "c1"
+  },
+  "commits": [
+   {
+    "id": "c0",
+    "msg": "initial",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c1",
+    "msg": "add average",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public double avg(int[] a) {",
+     "    return sum(a) / a.length;",
+     "}"
+    ]
+   },
+   {
+    "id": "c2",
+    "msg": "wrap long line",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public double avg(int[] a) {",
+     "    return sum(a)",
+     "        / a.length;",
+     "}"
+    ]
+   },
+   {
+    "id": "c3",
+    "msg": "fix division bug",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public double avg(int[] a) {",
+     "    return (double) sum(a)",
+     "        / a.length;",
+     "}"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "two_fixes",
+  "tests": "two bugs from different commits",
+  "expected": {
+   "c3": "c1",
+   "c4": "c2"
+  },
+  "commits": [
+   {
+    "id": "c0",
+    "msg": "initial",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c1",
+    "msg": "tweak loop",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i <= a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c2",
+    "msg": "add max",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i <= a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "    int best = 0;",
+     "    for (int v : a) best = Math.max(best, v);",
+     "    return best;",
+     "}"
+    ]
+   },
+   {
+    "id": "c3",
+    "msg": "fix loop bug",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "    int best = 0;",
+     "    for (int v : a) best = Math.max(best, v);",
+     "    return best;",
+     "}"
+    ]
+   },
+   {
+    "id": "c4",
+    "msg": "fix max bug",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}",
+     "",
+     "public int max(int[] a) {",
+     "    int best = Integer.MIN_VALUE;",
+     "    for (int v : a) best = Math.max(best, v);",
+     "    return best;",
+     "}"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "false_keywords",
+  "tests": "'prefix' and 'debug' are not bug fixes",
+  "expected": {},
+  "commits": [
+   {
+    "id": "c0",
+    "msg": "initial",
+    "lines": [
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c1",
+    "msg": "add prefix comment",
+    "lines": [
+     "// sum",
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   },
+   {
+    "id": "c2",
+    "msg": "remove debug fixture",
+    "lines": [
+     "// total",
+     "public int sum(int[] a) {",
+     "    int total = 0;",
+     "    for (int i = 0; i < a.length; i++) {",
+     "        total += a[i];",
+     "    }",
+     "    return total;",
+     "}"
+    ]
+   }
+  ]
+ }
+]
