@@ -1,36 +1,3 @@
-"""
-todo:-------------
-regex for identifying commits - just assuming anything with bug/fix is a bugfix is simplest
-i need (fake?) github commit history data for testing
-changes + commit messages including "bug/fix"
-
-plan --------------
-find fix commit: does commit msg include "bug" or "fix" anywhere. regex
-
-find lines that the fix changed/deleted:
-need to use line tracker to get rid of any lines that weren't changed in this commit
-check only ones that were. use steps 1/2 for now
-
-line history:
-for each line from last step, trace back its changes across commits
-check last commit ? bug can be introduced earlier than that though. how to decide how deep back it goes
-actually it makes more sense that it goes far until that line just doesn't show up
-whatever line it suspects
-ok awesome sauce
-ok wait to trace back in the first place
-i guess use line tracker but in reverse
-
-improvements?: ---------
-- 
-
-questions: ------------
-- real commit history needed? or is fake fine
-- how extensive should evaluation/testing be
-- combining several answers is possible - how? earliest? most common?
-
-"""
-
-#TODO: change this formatting possibly
 # ASSUMES THIS FORMAT FOR COMMIT HISTORY:
 # commit = {
 #     "id": "",
@@ -41,8 +8,8 @@ questions: ------------
 import re
 import difflib
 
-from unchanged import match_unchanged
-from preprocess import preprocess_text
+from .unchanged import match_unchanged
+from .preprocess import preprocess_text
 
 
 def is_bugfix(commit):
@@ -125,11 +92,21 @@ def find_bug_intro(history):
         # checks which old lines were deleted/replaced
         changed = changed_lines(history[i-1]["lines"], commit["lines"])
         if not changed:
+            results[commit["id"]] = None # this is a limitation
+                        # if a fix only added a line then u can't trace bug
             continue
 
+        answers = []
         for change in changed:
-            look_back(history, i-1, change)
-        # TODO: decide how to combine several answers (earliest? most common?)
-        #       and store it in results[commit["id"]]
-        ...
+            answers.append(look_back(history, i-1, change))
+
+        # results based on the most common commit a bug is traced back to
+        # ties goes to earliest commit
+        counts = {}
+        for answer in answers:
+            counts[answer] = counts.get(answer, 0) + 1
+        top = max(counts.values())
+        candidates = [c for c, n in counts.items() if n == top]
+        order = {c["id"]: idx for idx, c in enumerate(history)}
+        results[commit["id"]] = min(candidates, key=lambda cid: order[cid])
     return results
