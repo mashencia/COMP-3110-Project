@@ -1,121 +1,121 @@
 pair,old_line,old_text,expected_new_line(s),reviewed_by,verified_yes_no,review_notes
-01_shopping_cart,1,def total_cost(prices):,1,,,
-01_shopping_cart,2,    total = 0,2,,,
-01_shopping_cart,3,    for price in prices:,4,,,
-01_shopping_cart,4,        total += price,7,,,
-01_shopping_cart,5,    return total,8,,,
-02_temperature,1,def celsius_to_fahrenheit(celsius):,1,,,
-02_temperature,2,    factor = 9 / 5,2,,,
-02_temperature,3,    offset = 32,3,,,
-02_temperature,4,"    print(""Converting temperature"")",-1,,,
-02_temperature,5,    return celsius * factor + offset,4,,,
-03_attendance,1,"def attendance_rate(present, enrolled):",1,,,
-03_attendance,2,    if enrolled == 0:,2,,,
-03_attendance,3,        return 0,3,,,
-03_attendance,4,    return present / enrolled,4,,,
-04_user_profile,1,def describe_user(user):,1,,,
-04_user_profile,2,"    name = user.get(""name"", ""unknown"")",3,,,
-04_user_profile,3,"    age = user.get(""age"", 0)",4,,,
-04_user_profile,4,"    city = user.get(""city"", ""unknown"")",2,,,
-04_user_profile,5,"    return f""{name}: {age}, {city}""",5,,,
-05_invoice,1,def invoice_total(items):,1,,,
-05_invoice,2,    subtotal = sum(items),2,,,
-05_invoice,3,    tax = subtotal * 0.13,3,,,
-05_invoice,4,    amount = subtotal + tax,4,,,
-05_invoice,5,    return amount,5,,,
-06_email_validation,1,def valid_email(address):,1,,,
-06_email_validation,2,"    if ""@"" not in address:",4,,,
-06_email_validation,3,        return False,5,,,
-06_email_validation,4,    return True,6,,,
-07_grade_book,1,def average_grade(grades):,1,,,
-07_grade_book,2,"    print(""Starting grade calculation"")",-1,,,
-07_grade_book,3,    if not grades:,2,,,
-07_grade_book,4,        return 0,3,,,
-07_grade_book,5,    average = sum(grades) / len(grades),4,,,
-07_grade_book,6,"    print(""Finished"")",-1,,,
-07_grade_book,7,    return average,5,,,
-08_log_parser,1,def parse_log(line):,1,,,
-08_log_parser,2,"    parts = line.split("","")",2,,,
-08_log_parser,3,    level = parts[0],3,,,
-08_log_parser,4,    message = parts[1],4,,,
-08_log_parser,5,"    return level, message",5,,,
-09_task_queue,1,def task_summary(queue):,1,,,
-09_task_queue,2,    queued = len(queue),4,,,
-09_task_queue,3,    oldest = queue[0] if queue else None,3,,,
-09_task_queue,4,"    active = any(task[""active""] for task in queue)",2,,,
-09_task_queue,5,"    return queued, oldest, active",5,,,
-10_product_lookup,1,"def find_product(catalog, product_id):",1,,,
-10_product_lookup,2,    for entry in catalog:,2,,,
-10_product_lookup,3,"        if entry[""id""] == product_id:",3,,,
-10_product_lookup,4,            return entry,4,,,
-10_product_lookup,5,    return None,5,,,
-11_payment,1,"def charge(balance, amount):",1,,,
-11_payment,2,    if amount > balance:,4,,,
-11_payment,3,        return False,5,,,
-11_payment,4,    new_balance = balance - amount,6,,,
-11_payment,5,    return new_balance,7,,,
-12_playlist,1,def next_song(songs):,1,,,
-12_playlist,2,    first = songs[0],3,,,
-12_playlist,3,    last = songs[-1],2,,,
-12_playlist,4,"    print(""Choosing song"")",-1,,,
-12_playlist,5,"    return first, last",4,,,
-13_pagination,1,"def page_bounds(page, size):",1,,,
-13_pagination,2,    start = (page - 1) * size; end = start + size,"2,3",,,
-13_pagination,3,"    return start, end",4,,,
-14_coordinate,1,"def move_point(x, y, dx, dy):",1,,,
-14_coordinate,2,"    x, y = x + dx, y + dy","2,3",,,
-14_coordinate,3,"    return x, y",4,,,
-15_report_header,1,"def make_header(title, author):",1,,,
-15_report_header,2,"    header = f""{title} | {author}""","2,3,4",,,
-15_report_header,3,    return header,5,,,
-16_configuration,1,def load_settings(config):,1,,,
-16_configuration,2,"    retries = config.get(""retries"", 3)",2,,,
-16_configuration,3,"    timeout = config.get(""timeout"", 10)",4,,,
-16_configuration,4,"    return retries, timeout",6,,,
-17_student_roster,1,def roster_names(students):,1,,,
-17_student_roster,2,    names = [],2,,,
-17_student_roster,3,    for student in students:,3,,,
-17_student_roster,4,"        print(""Checking student"")",-1,,,
-17_student_roster,5,"        names.append(student[""name""])",4,,,
-17_student_roster,6,    names.sort(),5,,,
-17_student_roster,7,    return names,6,,,
-18_bank_interest,1,"def yearly_interest(principal, rate):",1,,,
-18_bank_interest,2,    yearly = principal * rate,2,,,
-18_bank_interest,3,    return yearly,3,,,
-19_search_filter,1,def filter_records(records):,1,,,
-19_search_filter,2,"    enabled = [r for r in records if r[""enabled""]]",2,,,
-19_search_filter,3,"    recent = [r for r in enabled if r[""year""] >= 2020]",3,,,
-19_search_filter,4,"    result = sorted(recent, key=lambda r: r[""name""])",5,,,
-19_search_filter,5,    return result,6,,,
-20_booking,1,"def reserve_slot(slots, requested):",1,,,
-20_booking,2,    for slot in slots:,2,,,
-20_booking,3,        if slot == requested:,3,,,
-20_booking,4,            return slot,4,,,
-20_booking,5,    return None,5,,,
-21_inventory,1,def low_stock(items):,1,,,
-21_inventory,2,    limit = 5,2,,,
-21_inventory,3,    flagged = [],3,,,
-21_inventory,4,    for item in items:,5,,,
-21_inventory,5,"        if item[""quantity""] < limit:",6,,,
-21_inventory,6,            flagged.append(item),7,,,
-21_inventory,7,    return flagged,8,,,
-22_password_rules,1,def password_ok(password):,1,,,
-22_password_rules,2,    if len(password) < 8:,2,,,
-22_password_rules,3,        return False,3,,,
-22_password_rules,4,"    print(""Checked length"")",-1,,,
-22_password_rules,5,    return True,6,,,
-23_file_reader,1,def read_lines(path):,1,,,
-23_file_reader,2,"    handle = open(path, ""r"")",2,,,
-23_file_reader,3,    data = handle.readlines(),3,,,
-23_file_reader,4,    handle.close(),5,,,
-23_file_reader,5,    return data,6,,,
-24_weather_summary,1,def summary(temperatures):,1,,,
-24_weather_summary,2,    highest = max(temperatures),4,,,
-24_weather_summary,3,    lowest = min(temperatures),3,,,
-24_weather_summary,4,    count = len(temperatures),2,,,
-24_weather_summary,5,"    return lowest, highest, count",5,,,
-25_notification,1,"def notify(user, message):",1,,,
-25_notification,2,"    print(""Preparing notice"")",-1,,,
-25_notification,3,"    payload = {""user"": user, ""message"": message}",2,,,
-25_notification,4,    print(payload),-1,,,
-25_notification,5,    return payload,3,,,
+01_shopping_cart,1,def total_cost(prices):,1,Linh,Yes,Function definition unchanged.
+01_shopping_cart,2,    total = 0,2,Linh,Yes,Initial total value unchanged.
+01_shopping_cart,3,    for price in prices:,4,Linh,Yes,Loop unchanged; shifted down by two inserted lines.
+01_shopping_cart,4,        total += price,7,Linh,Yes,Accumulation unchanged; shifted down by inserted lines.
+01_shopping_cart,5,    return total,8,Linh,Yes,Return statement unchanged; shifted down by inserted lines.
+02_temperature,1,def celsius_to_fahrenheit(celsius):,1,Linh,Yes,Conversion function definition unchanged.
+02_temperature,2,    factor = 9 / 5,2,Linh,Yes,Conversion factor assignment unchanged.
+02_temperature,3,    offset = 32,3,Linh,Yes,Temperature offset assignment unchanged.
+02_temperature,4,"    print(""Converting temperature"")",-1,Linh,Yes,Original conversion message removed; no corresponding new line.
+02_temperature,5,    return celsius * factor + offset,4,Linh,Yes,Final conversion expression unchanged; moved up after deletion.
+03_attendance,1,"def attendance_rate(present, enrolled):",1,Linh,Yes,Function definition unchanged.
+03_attendance,2,    if enrolled == 0:,2,Linh,Yes,Zero-enrollment guard modified to include negative values; same conditional role.
+03_attendance,3,        return 0,3,Linh,Yes,Guard return changed from integer 0 to float 0.0; same branch.
+03_attendance,4,    return present / enrolled,4,Linh,Yes,Return calculation now rounded to three decimals; same result-producing line.
+04_user_profile,1,def describe_user(user):,1,Linh,Yes,Function definition unchanged.
+04_user_profile,2,"    name = user.get(""name"", ""unknown"")",3,Linh,Yes,Name lookup unchanged; moved to line 3.
+04_user_profile,3,"    age = user.get(""age"", 0)",4,Linh,Yes,Age lookup unchanged; moved to line 4.
+04_user_profile,4,"    city = user.get(""city"", ""unknown"")",2,Linh,Yes,City lookup unchanged; reordered to line 2.
+04_user_profile,5,"    return f""{name}: {age}, {city}""",5,Linh,Yes,Formatted return statement unchanged.
+05_invoice,1,def invoice_total(items):,1,Linh,Yes,Invoice total function definition unchanged.
+05_invoice,2,    subtotal = sum(items),2,Linh,Yes,Subtotal variable renamed to net; same sum operation.
+05_invoice,3,    tax = subtotal * 0.13,3,Linh,Yes,Tax and subtotal variables renamed; same 13% tax calculation.
+05_invoice,4,    amount = subtotal + tax,4,Linh,Yes,Amount variables renamed; same total-plus-tax calculation.
+05_invoice,5,    return amount,5,Linh,Yes,Return updated to renamed amount variable; same return role.
+06_email_validation,1,def valid_email(address):,1,Linh,Yes,Email validation function definition unchanged.
+06_email_validation,2,"    if ""@"" not in address:",4,Linh,Yes,Original @-presence condition unchanged; moved down after new type-check branch.
+06_email_validation,3,        return False,5,Linh,Yes,"Return False belongs to original @-presence guard, not newly added type guard."
+06_email_validation,4,    return True,6,Linh,Yes,Success return unchanged; moved down after inserted lines.
+07_grade_book,1,def average_grade(grades):,1,Linh,Yes,Average-grade function definition unchanged.
+07_grade_book,2,"    print(""Starting grade calculation"")",-1,Linh,Yes,Starting calculation print removed; maps to -1.
+07_grade_book,3,    if not grades:,2,Linh,Yes,Empty-grades condition unchanged; moved up after deletion.
+07_grade_book,4,        return 0,3,Linh,Yes,Empty-grades return unchanged; moved up after deletion.
+07_grade_book,5,    average = sum(grades) / len(grades),4,Linh,Yes,Average calculation unchanged; moved up after deletion.
+07_grade_book,6,"    print(""Finished"")",-1,Linh,Yes,Finished message print removed; maps to -1.
+07_grade_book,7,    return average,5,Linh,Yes,Final average return unchanged; moved up after deletions.
+08_log_parser,1,def parse_log(line):,1,Linh,Yes,Log-parser function definition unchanged.
+08_log_parser,2,"    parts = line.split("","")",2,Linh,Yes,Split delimiter changed from comma to pipe and maxsplit added; still tokenizes log input.
+08_log_parser,3,    level = parts[0],3,Linh,Yes,Log level extraction now strips whitespace; same logical field.
+08_log_parser,4,    message = parts[1],4,Linh,Yes,Message extraction now strips whitespace; same logical field.
+08_log_parser,5,"    return level, message",5,Linh,Yes,Tuple return unchanged.
+09_task_queue,1,def task_summary(queue):,1,Linh,Yes,Task-summary function definition unchanged.
+09_task_queue,2,    queued = len(queue),4,Linh,Yes,Queue-length assignment unchanged; reordered to line 4.
+09_task_queue,3,    oldest = queue[0] if queue else None,3,Linh,Yes,Oldest-task lookup unchanged; remains at line 3.
+09_task_queue,4,"    active = any(task[""active""] for task in queue)",2,Linh,Yes,Active-task check unchanged; reordered to line 2.
+09_task_queue,5,"    return queued, oldest, active",5,Linh,Yes,Summary tuple return unchanged.
+10_product_lookup,1,"def find_product(catalog, product_id):",1,Linh,Yes,Product search function parameter renamed product_id to target_id.
+10_product_lookup,2,    for entry in catalog:,2,Linh,Yes,Loop variable entry renamed product; same catalog iteration.
+10_product_lookup,3,"        if entry[""id""] == product_id:",3,Linh,Yes,ID comparison uses renamed variables; same matching condition.
+10_product_lookup,4,            return entry,4,Linh,Yes,Return variable renamed product; same successful lookup return.
+10_product_lookup,5,    return None,5,Linh,Yes,No-match return None unchanged.
+11_payment,1,"def charge(balance, amount):",1,Linh,Yes,Charge function definition unchanged.
+11_payment,2,    if amount > balance:,4,Linh,Yes,Insufficient-balance condition unchanged; shifted after newly inserted lines.
+11_payment,3,        return False,5,Linh,Yes,"Return False belongs to original insufficient-balance condition, not added guard."
+11_payment,4,    new_balance = balance - amount,6,Linh,Yes,Balance-result variable renamed; same subtraction operation.
+11_payment,5,    return new_balance,7,Linh,Yes,Return uses renamed balance variable; same result role.
+12_playlist,1,def next_song(songs):,1,Linh,Yes,Playlist function definition unchanged.
+12_playlist,2,    first = songs[0],3,Linh,Yes,First-song assignment unchanged; swapped to line 3.
+12_playlist,3,    last = songs[-1],2,Linh,Yes,Last-song assignment unchanged; swapped to line 2.
+12_playlist,4,"    print(""Choosing song"")",-1,Linh,Yes,Choosing-song print removed; maps to -1.
+12_playlist,5,"    return first, last",4,Linh,Yes,First/last return unchanged; moved up after deletion.
+13_pagination,1,"def page_bounds(page, size):",1,Linh,Yes,Pagination function definition unchanged.
+13_pagination,2,    start = (page - 1) * size; end = start + size,"2,3",Linh,Yes,Old combined start/end statement split into two consecutive assignments (new lines 2 and 3).
+13_pagination,3,"    return start, end",4,Linh,Yes,Bounds tuple return unchanged; moved after split.
+14_coordinate,1,"def move_point(x, y, dx, dy):",1,Linh,Yes,Move-point function definition unchanged.
+14_coordinate,2,"    x, y = x + dx, y + dy","2,3",Linh,Yes,Old tuple assignment separated into x update and y update on new lines 2 and 3.
+14_coordinate,3,"    return x, y",4,Linh,Yes,Coordinate tuple return unchanged; moved after split.
+15_report_header,1,"def make_header(title, author):",1,Linh,Yes,Header function definition unchanged.
+15_report_header,2,"    header = f""{title} | {author}""","2,3,4",Linh,Yes,"One-line header construction reformatted over opening parenthesis, f-string, and closing parenthesis (new 2�4)."
+15_report_header,3,    return header,5,Linh,Yes,Header return unchanged; moved after multiline formatting.
+16_configuration,1,def load_settings(config):,1,Linh,Yes,Settings function definition unchanged.
+16_configuration,2,"    retries = config.get(""retries"", 3)",2,Linh,Yes,Retries lookup unchanged.
+16_configuration,3,"    timeout = config.get(""timeout"", 10)",4,Linh,Yes,Timeout lookup unchanged; shifted down after inserted line.
+16_configuration,4,"    return retries, timeout",6,Linh,Yes,Return settings tuple unchanged; shifted down after inserted lines.
+17_student_roster,1,def roster_names(students):,1,Linh,Yes,Roster function definition unchanged.
+17_student_roster,2,    names = [],2,Linh,Yes,Names list initialization unchanged.
+17_student_roster,3,    for student in students:,3,Linh,Yes,Student iteration unchanged.
+17_student_roster,4,"        print(""Checking student"")",-1,Linh,Yes,Checking-student print removed; maps to -1.
+17_student_roster,5,"        names.append(student[""name""])",4,Linh,Yes,Name append unchanged; moved up after deletion.
+17_student_roster,6,    names.sort(),5,Linh,Yes,Names sorting unchanged; moved up after deletion.
+17_student_roster,7,    return names,6,Linh,Yes,Sorted names return unchanged; moved up after deletion.
+18_bank_interest,1,"def yearly_interest(principal, rate):",1,Linh,Yes,Yearly-interest function definition unchanged.
+18_bank_interest,2,    yearly = principal * rate,2,Linh,Yes,Interest formula now divides rate by 100; same calculation line but changed behavior.
+18_bank_interest,3,    return yearly,3,Linh,Yes,Return now rounds interest to two decimals; same return line with modified behavior.
+19_search_filter,1,def filter_records(records):,1,Linh,Yes,Record filtering function definition unchanged.
+19_search_filter,2,"    enabled = [r for r in records if r[""enabled""]]",2,Linh,Yes,Enabled-records list comprehension unchanged.
+19_search_filter,3,"    recent = [r for r in enabled if r[""year""] >= 2020]",3,Linh,Yes,Recent-records filter unchanged.
+19_search_filter,4,"    result = sorted(recent, key=lambda r: r[""name""])",5,Linh,Yes,Sort by name unchanged; shifted down by an inserted comment.
+19_search_filter,5,    return result,6,Linh,Yes,Filtered results return unchanged; shifted down by an inserted comment.
+20_booking,1,"def reserve_slot(slots, requested):",1,Linh,Yes,Reservation function parameters renamed; same function role.
+20_booking,2,    for slot in slots:,2,Linh,Yes,Loop variable and slots collection renamed; same search iteration.
+20_booking,3,        if slot == requested:,3,Linh,Yes,Equality test uses renamed variables; same requested-time comparison.
+20_booking,4,            return slot,4,Linh,Yes,Return renamed candidate variable; same successful match return.
+20_booking,5,    return None,5,Linh,Yes,No-match return None unchanged.
+21_inventory,1,def low_stock(items):,1,Linh,Yes,Low-stock function definition unchanged.
+21_inventory,2,    limit = 5,2,Linh,Yes,Stock threshold value changed from 5 to 10; same limit assignment.
+21_inventory,3,    flagged = [],3,Linh,Yes,Flagged-items list initialization unchanged.
+21_inventory,4,    for item in items:,5,Linh,Yes,Loop unchanged; shifted down after inserted line.
+21_inventory,5,"        if item[""quantity""] < limit:",6,Linh,Yes,Low-quantity condition unchanged; shifted down.
+21_inventory,6,            flagged.append(item),7,Linh,Yes,Append-to-flagged list unchanged; shifted down.
+21_inventory,7,    return flagged,8,Linh,Yes,Flagged items return unchanged; shifted down.
+22_password_rules,1,def password_ok(password):,1,Linh,Yes,Password validation function definition unchanged.
+22_password_rules,2,    if len(password) < 8:,2,Linh,Yes,Minimum password length raised from 8 to 12; same condition.
+22_password_rules,3,        return False,3,Linh,Yes,Failed-validation return unchanged.
+22_password_rules,4,"    print(""Checked length"")",-1,Linh,Yes,Length-check print removed; maps to -1.
+22_password_rules,5,    return True,6,Linh,Yes,Success return unchanged; shifted after inserted lines.
+23_file_reader,1,def read_lines(path):,1,Linh,Yes,Read-lines function definition unchanged.
+23_file_reader,2,"    handle = open(path, ""r"")",2,Linh,Yes,File open now specifies UTF-8 encoding; same file-open operation.
+23_file_reader,3,    data = handle.readlines(),3,Linh,Yes,Readlines assignment unchanged.
+23_file_reader,4,    handle.close(),5,Linh,Yes,File close unchanged; shifted down by inserted line.
+23_file_reader,5,    return data,6,Linh,Yes,Lines return unchanged; shifted down by inserted line.
+24_weather_summary,1,def summary(temperatures):,1,Linh,Yes,Weather summary function definition unchanged.
+24_weather_summary,2,    highest = max(temperatures),4,Linh,Yes,Maximum-temperature calculation unchanged; reordered to line 4.
+24_weather_summary,3,    lowest = min(temperatures),3,Linh,Yes,Minimum-temperature calculation unchanged; remains line 3.
+24_weather_summary,4,    count = len(temperatures),2,Linh,Yes,Temperature count unchanged; reordered to line 2.
+24_weather_summary,5,"    return lowest, highest, count",5,Linh,Yes,Summary tuple return unchanged.
+25_notification,1,"def notify(user, message):",1,Linh,Yes,Notify function definition unchanged.
+25_notification,2,"    print(""Preparing notice"")",-1,Linh,Yes,Preparing-notice print removed; maps to -1.
+25_notification,3,"    payload = {""user"": user, ""message"": message}",2,Linh,Yes,Payload dictionary construction unchanged; moved up after deletion.
+25_notification,4,    print(payload),-1,Linh,Yes,Payload print removed; maps to -1.
+25_notification,5,    return payload,3,Linh,Yes,Payload return unchanged; moved up after deletions.
