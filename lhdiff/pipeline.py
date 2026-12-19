@@ -28,7 +28,11 @@ from .conflicts import resolve_conflicts
 from .gaps import align_gaps
 from .models import Candidate, Line, Mapping
 from .preprocess import preprocess_text, read_file
-from .split import detect_merges, detect_splits
+from .split import (
+    detect_merges,
+    detect_splits,
+    recover_unmatched_splits,
+)
 from .unchanged import match_unchanged
 
 # Where each match came from - handy for debugging and the report's failure analysis
@@ -36,7 +40,7 @@ UNCHANGED = "unchanged"  # step 2
 SIMILAR = "similar"      # steps 3 + 4
 SPLIT = "split"          # step 5
 MERGE = "merge"          # step 5b
-MERGES = True            # switch for experiments
+MERGES = True          # switch for experiments
 
 
 class PipelineError(Exception):
@@ -119,6 +123,30 @@ def track_lines(
         if set(ns) != set(before.get(o, [])):
             source[o] = SPLIT
 
+        # Experimental recovery of unmatched multiline splits
+    taken_new = {n for ns in after.values() for n in ns}
+
+    recovered = recover_unmatched_splits(
+        old_lines,
+        new_lines,
+        allowed_old - set(after),
+        allowed_new - taken_new,
+    )
+
+    proposed = {o: list(ns) for o, ns in after.items()}
+    proposed.update(recovered)
+
+    _check_splits(
+        after,
+        proposed,
+        allowed_old,
+        allowed_new - taken_new,
+    )
+
+    for o, ns in recovered.items():
+        after[o] = ns
+        source[o] = SPLIT
+        
     # Step 5b: several old lines folded into one new line (mirror of a split)
     taken_new = {n for ns in after.values() for n in ns}
     merged = detect_merges(old_lines, new_lines, after,
