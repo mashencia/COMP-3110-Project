@@ -30,7 +30,7 @@ from .candidates import(
     CONTEXT_WEIGHT
 )
 
-SIMILARITY_THRESHOLD = 0.6
+SIMILARITY_THRESHOLD = 0.5
 
 def calculate_similarity(old_line, new_line, old_context, new_context):
     #recalculate exact count and context similarity

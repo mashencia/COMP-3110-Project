@@ -2,12 +2,12 @@
 How to run
 Command line: python -m lhdiff OLD_FILE NEW_FILE [options]
 
-Prints one match per line, old-new:
-    1-1
-    3-3
-    4-8
-    40-20,21,22     <- old line 40 was split into new lines 20-22
-Old lines that were deleted are not printed.
+Prints one row per OLD line (1-based), -1 means the line has no counterpart:
+    Old file line    New file line
+    1                1
+    2                3
+    3                -1
+    40               20,21,22     <- old line 40 was split into new lines 20-22
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import argparse
 import json
 import sys
 
-from .pipeline import PipelineError, format_mapping, track_files
+from .pipeline import PipelineError, format_table, full_mapping, track_files
 
 
 def main(argv=None) -> int:
@@ -41,16 +41,16 @@ def main(argv=None) -> int:
         return 1
 
     if args.json:
-        print(json.dumps({str(o): ns for o, ns in result.mapping.items()}, indent=2))
+        print(json.dumps({str(o): ns for o, ns in full_mapping(result).items()}, indent=2))
     elif args.explain:
         old_text = {l.number: l.text for l in result.old_lines}
         new_text = {l.number: l.text for l in result.new_lines}
-        for o, ns in result.mapping.items():
+        for o, ns in full_mapping(result).items():
             pair = f"{o}-{','.join(map(str, ns))}"
-            joined = " | ".join(new_text[n].strip() for n in ns)
-            print(f"{pair:<12} [{result.source[o]:<9}] {old_text[o].strip()!r} -> {joined!r}")
+            joined = " | ".join(new_text[n].strip() for n in ns if n > 0) or "(deleted)"
+            print(f"{pair:<12} [{result.source.get(o, 'none'):<9}] {old_text[o].strip()!r} -> {joined!r}")
     else:
-        print(format_mapping(result.mapping))
+        print(format_table(result))
     return 0
 
 

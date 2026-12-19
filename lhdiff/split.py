@@ -91,6 +91,93 @@ def detect_splits(
                 claimed.add(below)
                 best = below_score
 
+        # a split that opens a bracket ("header = (") is not finished until the line that closes it is included
+        if CLOSE_BRACKETS:
+            _close_brackets(group, new_by_number, claimed)
+
         result[old_number] = sorted(set(group))
 
+    return result
+
+
+CLOSE_BRACKETS = True
+_OPEN, _CLOSE = "([{", ")]}"
+
+
+def _imbalance(text: str) -> int:
+    return sum(text.count(c) for c in _OPEN) - sum(text.count(c) for c in _CLOSE)
+
+
+def _close_brackets(group: List[int], new_by_number, claimed) -> None:
+    """Extend `group` downwards with lines made only of closing brackets (and ;,)
+    while the group still has more opening than closing brackets."""
+    if len(group) < 2:
+        return  # nothing was split, so there is no continuation to complete
+    while len(group) < 5:
+        text = " ".join(new_by_number[n].norm for n in sorted(group))
+        if _imbalance(text) <= 0:
+            return
+        nxt = max(group) + 1
+        line = new_by_number.get(nxt)
+        if line is None or nxt in claimed or line.is_blank:
+            return
+        if line.norm.strip(" ;,)]}") != "":
+            return
+        group.append(nxt)
+        claimed.add(nxt)
+
+
+"""
+Step 5b - merges: takes into account when several old lines merge into ONE new line
+"""
+
+MERGE_THRESHOLD = 0.6  # minimum similarity between the joined old lines and the new line
+MERGE_MARGIN = 0.1     # the join has to beat every single old line by this much
+MAX_MERGE = 3          # most old lines folded into one new line
+
+
+def detect_merges(
+    old_lines: List[Line],
+    new_lines: List[Line],
+    mapping: Mapping,
+    free_old: set,
+    free_new: set,
+) -> Mapping:
+    """Return {old: [new]} for old lines folded into a single new line
+    free_old / free_new are the line numbers that no earlier step matched
+    Only runs of consecutive free, non-blank old lines are considered
+    """
+    
+    old_by_number = {line.number: line for line in old_lines}
+    new_by_number = {line.number: line for line in new_lines}
+
+    proposals = []  # (score, new_number, [old numbers])
+    for n in sorted(free_new):
+        target = new_by_number[n].norm
+        if not target:
+            continue
+        for start in sorted(free_old):
+            run = [start]
+            while True:
+                text = " ".join(old_by_number[o].norm for o in run)
+                sim = 1.0 - norm_dist(text, target)
+                if len(run) >= 2:
+                    best_single = max(1.0 - norm_dist(old_by_number[o].norm, target) for o in run)
+                    if sim >= MERGE_THRESHOLD and sim >= best_single + MERGE_MARGIN:
+                        proposals.append((sim, n, list(run)))
+                nxt = run[-1] + 1
+                if len(run) >= MAX_MERGE or nxt not in free_old or old_by_number[nxt].is_blank:
+                    break
+                run.append(nxt)
+
+    result: Mapping = {}
+    used_old: set = set()
+    used_new: set = set()
+    for sim, n, run in sorted(proposals, key=lambda p: (-p[0], p[1], p[2])):
+        if n in used_new or any(o in used_old for o in run):
+            continue
+        used_new.add(n)
+        used_old.update(run)
+        for o in run:
+            result[o] = [n]
     return result
