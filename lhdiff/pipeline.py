@@ -25,15 +25,18 @@ from typing import Callable, Dict, List, Optional, Set, Union
 
 from .candidates import generate_candidates
 from .conflicts import resolve_conflicts
+from .gaps import align_gaps
 from .models import Candidate, Line, Mapping
 from .preprocess import preprocess_text, read_file
-from .split import detect_splits
+from .split import detect_merges, detect_splits
 from .unchanged import match_unchanged
 
 # Where each match came from - handy for debugging and the report's failure analysis
 UNCHANGED = "unchanged"  # step 2
 SIMILAR = "similar"      # steps 3 + 4
 SPLIT = "split"          # step 5
+MERGE = "merge"          # step 5b
+MERGES = True            # switch for experiments
 
 
 class PipelineError(Exception):
@@ -98,6 +101,14 @@ def track_lines(
         mapping[o] = [n]
         source[o] = SIMILAR
 
+    # Step 4b: pair up edited lines that sit between the same unchanged lines
+    free_old = {l.number for l in left} - set(chosen)
+    free_new = {l.number for l in right} - set(chosen.values())
+    for o, n in align_gaps(old_lines, new_lines, unchanged.matches, free_old, free_new).items():
+        mapping[o] = [n]
+        source[o] = SIMILAR
+        chosen[o] = n
+
     # Step 5
     before = {o: list(ns) for o, ns in mapping.items()}
     allowed_new = {l.number for l in right} - set(chosen.values())
@@ -107,6 +118,14 @@ def track_lines(
     for o, ns in after.items():
         if set(ns) != set(before.get(o, [])):
             source[o] = SPLIT
+
+    # Step 5b: several old lines folded into one new line (mirror of a split)
+    taken_new = {n for ns in after.values() for n in ns}
+    merged = detect_merges(old_lines, new_lines, after,
+                           allowed_old - set(after), allowed_new - taken_new) if MERGES else {}
+    for o, ns in merged.items():
+        after[o] = ns
+        source[o] = MERGE
 
     final = {o: sorted(set(ns)) for o, ns in sorted(after.items()) if ns}
     source = {o: source[o] for o in final}
@@ -121,6 +140,22 @@ def track_files(old_path: Union[str, Path], new_path: Union[str, Path], **option
 def format_mapping(mapping: Mapping) -> str:
     """Project output format: one "old-new" per line, splits as "40-20,21,22"."""
     return "\n".join(f"{o}-{','.join(map(str, ns))}" for o, ns in sorted(mapping.items()))
+
+
+def full_mapping(result: "TrackResult") -> Dict[int, List[int]]:
+    """Every old line -> its new line(s), or [-1] when it has no counterpart."""
+    return {l.number: result.mapping.get(l.number, [-1]) for l in result.old_lines}
+
+
+def format_table(result: "TrackResult") -> str:
+    """Project output format: a two-column table, one row per OLD line, -1 = no match.
+
+    A line that was split shows all of its new lines, e.g. "2    2,3,4".
+    """
+    rows = ["Old file line    New file line"]
+    for o, ns in full_mapping(result).items():
+        rows.append(f"{o:<16} {','.join(map(str, ns))}")
+    return "\n".join(rows)
 
 
 #  contract checks
