@@ -39,7 +39,7 @@ def test_all_candidates_fail():
     scored_candidates = [
         (1, 5, 0.20),
         (2, 6, 0.40),
-        (3, 7, 0.59)
+        (3, 7, 0.49) # updated due to changed threshold
     ]
 
     assert filter_candidates(scored_candidates) == []
@@ -47,9 +47,9 @@ def test_all_candidates_fail():
 
 def test_threshold_boundary():
     scored_candidates = [
-        (1, 5, 0.59),
-        (2, 6, 0.60),
-        (3, 7, 0.61)
+        (1, 5, 0.49), # updated due to changed threshold
+        (2, 6, 0.50),
+        (3, 7, 0.51)
     ]
 
     assert filter_candidates(scored_candidates) == [

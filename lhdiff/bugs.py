@@ -6,48 +6,101 @@
 # }
 
 import re
-import difflib
+from functools import lru_cache
 
-from .unchanged import match_unchanged
-from .preprocess import preprocess_text
+from .pipeline import track_lines
+
+
+# whole words only, so "prefix"/"cute little ladybug" don't count as fixes
+FIX_WORDS = re.compile(
+    r"\b(fix(e[sd]|ing)?|bug(s|fix(es)?)?|defects?|patch(ed|es)?|hotfix|resolve[sd]?)\b",
+    re.IGNORECASE,
+)
+COMMENT_START = ("//", "#", "/*", "*", "--", "'''", '"""')
 
 
 def is_bugfix(commit):
-    return re.search(re.compile(r"fix|bug", re.IGNORECASE), commit["msg"])
+    return FIX_WORDS.search(commit["msg"])
 
-# match_unchanged(old: List[Line], new: List[Line]) returns unmatched object which is 
-# matches: Dict[int, int]      # old line number -> new line number (1-to-1)
-#     left: List[Line]         # unmatched old lines, in file order
-#     right: List[Line]        # unmatched new lines, in file order
+
+@lru_cache(maxsize=4096)
+def run_tracker(old, new):
+    # runs the whole line tracker (all 5 steps, splits + merges included)
+    # cached because look_back asks about the same two versions once per changed line
+    return track_lines("\n".join(old), "\n".join(new))
+
+
 def line_tracker(old_lines, new_lines):
     """
-    this is unfinished bc it needs every line tracker step
-    so far just steps 1/2 & i can't add the splits (5) yet (i could but it's a waste rn :P)
-    final output from line tracker program will be here
+    final output from the full line tracker program
+    returns {old_no: [new_nos]} (a split line maps to several new lines)
     """
-    old = preprocess_text("\n".join(old_lines))
-    new = preprocess_text("\n".join(new_lines))
-    result = match_unchanged(old, new)
-    return {o: [n] for o, n in result.matches.items()}   # {old_no: [new_no]}
+    result = run_tracker(tuple(old_lines), tuple(new_lines))
+    return {o: list(ns) for o, ns in result.mapping.items()}   # {old_no: [new_no]}
+
+
+def squash(text):
+    return text.replace(" ", "")
+
+
+def is_code(line):
+    """
+    checks that a line isnt a comment or blanks
+    """
+    if line.is_blank or line.text.strip().startswith(COMMENT_START):
+        return False
+    return line.norm.strip("{}();,") != ""
 
 
 def changed_lines(old_lines, new_lines):
     """
     line numbers in old_lines that were deleted/modified after the fix commit
     """
+    result = run_tracker(tuple(old_lines), tuple(new_lines))
+    new_text = {l.number: l.norm for l in result.new_lines}
     changed = []
-    ops = difflib.SequenceMatcher(None, old_lines, new_lines,autojunk=False).get_opcodes()
-    # get_opcodes returns a tuple with shape (tag, i1, i2, j1, j2)
 
-    for tag, i1, i2, j1, j2 in ops:
-        if tag == "replace":
-            # replaced a[i1:i2] with b[j1:j2]
-            changed.extend(range(i1+1, i2+1))
-        elif tag == "delete":
-            # deleted a[i1:i2] (j1 == j2)
-            changed.extend(range(i1+1, i2+1))
+    for line in result.old_lines:
+        if not is_code(line):
+            continue
+        targets = result.mapping.get(line.number)
+        if not targets:
+            changed.append(line.number)       # deleted
+        elif squash("".join(new_text[n] for n in targets)) != squash(line.norm):
+            changed.append(line.number)       # words changed -> modified
 
     return changed
+
+
+def added_lines_context(old_lines, new_lines):
+    """
+    for fixes that ONLY ADD code (nothing deleted/modified so changed_lines is empty).
+    can't trace a line that didn't exist yet, so blame the old code the new line
+    guards: the first old code line below it (or the closest one above if the
+    insert is at the very end)
+    """
+    result = run_tracker(tuple(old_lines), tuple(new_lines))
+    old_of_new = {}
+    for o, ns in result.mapping.items():
+        for n in ns:
+            old_of_new.setdefault(n, o)
+    old_by_no = {l.number: l for l in result.old_lines}
+
+    def usable(o):
+        return o is not None and is_code(old_by_no[o])
+
+    found = set()
+    for new in result.new_lines:
+        if new.number in old_of_new or not is_code(new):
+            continue                          # not an inserted code line
+        below = next((old_of_new[n] for n in range(new.number + 1, len(result.new_lines) + 1)
+                      if usable(old_of_new.get(n))), None)
+        above = next((old_of_new[n] for n in range(new.number - 1, 0, -1)
+                      if usable(old_of_new.get(n))), None)
+        pick = below if below is not None else above
+        if pick is not None:
+            found.add(pick)
+    return sorted(found)
 
 
 def invert(mapping, new_no):
@@ -66,19 +119,67 @@ def invert(mapping, new_no):
 def look_back(history, v, line_no):
     """
     takes full commit history, keeps track of current commit # + line number
-    returns history[v]["id"] where the line disappears (aka where it was first introduced)
+    returns history[v]["id"] where the line was created OR last had its words changed
+    (same idea as git blame / SZZ: an edit to a line counts as writing it)
     otherwise it returns history[0]["id"], line never existed before the first commit looked at
     """
     # changed_lines goes back one commit so that's our start point, the commit before bugfix
     # v is the current commit number
 
     while v > 0:
-        mapping = line_tracker(history[v-1]["lines"], history[v]["lines"])
-        line_no = invert(mapping, line_no)
-        if line_no is None:
+        result = run_tracker(tuple(history[v-1]["lines"]), tuple(history[v]["lines"]))
+        old_no = invert(result.mapping, line_no)
+        if old_no is None:
             return history[v]["id"] # line didn't exist before this
+
+        # line existed before -  was it edited here? 
+        # reindent, move, wrap isn't an edit
+        old_text = result.old_lines[old_no - 1].norm
+        new_text = "".join(result.new_lines[n - 1].norm for n in result.mapping[old_no])
+        if squash(old_text) != squash(new_text):
+            return history[v]["id"] # this commit rewrote the line
+
+        line_no = old_no
         v-=1
     return history[0]["id"] # loop finishes means line was in very first commit
+
+
+def blame_fix(history, i):
+    """
+    traces fix commit i. returns what we looked at so it can be printed/explained:
+    {"fix", "lines" (old line numbers), "origin" ({line: commit id}), "method", "bug_commit"}
+    """
+    commit = history[i]
+
+    # look through  source lines immediately before a commit and the lines after it
+    # checks which old lines were deleted/replaced
+    method = "deleted/modified"
+    changed = changed_lines(history[i-1]["lines"], commit["lines"])
+    if not changed:
+        # fix only added code, so blame the code next to the new lines instead
+        method = "added-context"
+        changed = added_lines_context(history[i-1]["lines"], commit["lines"])
+
+    origin = {}
+    for change in changed:
+        origin[change] = look_back(history, i-1, change)
+
+    if not origin:
+        # nothing at all to trace (ex fix was only whitespace/comments) -> limitation
+        return {"fix": commit["id"], "lines": [], "origin": {}, "method": "none", "bug_commit": None}
+
+    # results based on the most common commit a bug is traced back to
+    # ties goes to earliest commit
+    counts = {}
+    for answer in origin.values():
+        counts[answer] = counts.get(answer, 0) + 1
+    top = max(counts.values())
+    candidates = [c for c, n in counts.items() if n == top]
+    order = {c["id"]: idx for idx, c in enumerate(history)}
+    bug_commit = min(candidates, key=lambda cid: order[cid])
+
+    return {"fix": commit["id"], "lines": changed, "origin": origin,
+            "method": method, "bug_commit": bug_commit}
 
 
 def find_bug_intro(history):
@@ -87,26 +188,10 @@ def find_bug_intro(history):
     for i, commit in enumerate(history):
         if i == 0 or not is_bugfix(commit):
             continue
-
-        # look through  source lines immediately before a commit and the lines after it
-        # checks which old lines were deleted/replaced
-        changed = changed_lines(history[i-1]["lines"], commit["lines"])
-        if not changed:
-            results[commit["id"]] = None # this is a limitation
-                        # if a fix only added a line then u can't trace bug
-            continue
-
-        answers = []
-        for change in changed:
-            answers.append(look_back(history, i-1, change))
-
-        # results based on the most common commit a bug is traced back to
-        # ties goes to earliest commit
-        counts = {}
-        for answer in answers:
-            counts[answer] = counts.get(answer, 0) + 1
-        top = max(counts.values())
-        candidates = [c for c, n in counts.items() if n == top]
-        order = {c["id"]: idx for idx, c in enumerate(history)}
-        results[commit["id"]] = min(candidates, key=lambda cid: order[cid])
+        results[commit["id"]] = blame_fix(history, i)["bug_commit"]
     return results
+
+
+# same functions under the names used in tests/test_bugs.py
+analyze_fix = blame_fix
+guarded_lines = added_lines_context
