@@ -15,6 +15,7 @@ import Levenshtein
 
 from .models import Line, Mapping
 
+MIN_SPLIT_IMPROVEMENT = 0.03
 
 def norm_dist(a: str, b: str) -> float:
     return Levenshtein.distance(a,b)/(max(len(a),len(b), 1)) # 1 is necessary bc a line could be blank
@@ -78,14 +79,14 @@ def detect_splits(
             if above_score == float("inf") and below_score == float("inf"):
                 break
 
-            if above_score <= below_score: # tie goes to above
-                if above_score >= best:
+            if above_score <= below_score:
+                if best - above_score < MIN_SPLIT_IMPROVEMENT:
                     break
                 group.append(above)
                 claimed.add(above)
                 best = above_score
             else:
-                if below_score >= best:
+                if best - below_score < MIN_SPLIT_IMPROVEMENT:
                     break
                 group.append(below)
                 claimed.add(below)
@@ -135,6 +136,62 @@ MERGE_THRESHOLD = 0.6  # minimum similarity between the joined old lines and the
 MERGE_MARGIN = 0.1     # the join has to beat every single old line by this much
 MAX_MERGE = 3          # most old lines folded into one new line
 
+
+
+def recover_unmatched_splits(
+    old_lines: List[Line],
+    new_lines: List[Line],
+    free_old: set,
+    free_new: set,
+) -> Mapping:
+    """Find strong 2-3 line splits missed by earlier stages."""
+    old_by_number = {line.number: line for line in old_lines}
+    new_by_number = {line.number: line for line in new_lines}
+
+    MIN_SIMILARITY = 0.95
+    proposals = []
+
+    for old_number in sorted(free_old):
+        old = old_by_number[old_number]
+
+        if old.is_blank or len(old.norm) < 15:
+            continue
+
+        for start in sorted(free_new):
+            for size in (2, 3):
+                group = list(range(start, start + size))
+
+                if not all(n in free_new for n in group):
+                    continue
+                if any(new_by_number[n].is_blank for n in group):
+                    continue
+
+                joined = " ".join(
+                    new_by_number[n].norm for n in group
+                )
+                similarity = 1.0 - norm_dist(old.norm, joined)
+
+                if similarity >= MIN_SIMILARITY:
+                    proposals.append(
+                        (similarity, old_number, group)
+                    )
+
+    # Choose strongest non-overlapping proposals.
+    proposals.sort(key=lambda p: (-p[0], p[1], p[2]))
+
+    recovered = {}
+    used_new = set()
+
+    for score, old_number, group in proposals:
+        if old_number in recovered:
+            continue
+        if any(n in used_new for n in group):
+            continue
+
+        recovered[old_number] = group
+        used_new.update(group)
+
+    return recovered
 
 def detect_merges(
     old_lines: List[Line],
