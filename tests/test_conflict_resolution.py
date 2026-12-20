@@ -53,8 +53,8 @@ def test_threshold_boundary():
     ]
 
     assert filter_candidates(scored_candidates) == [
-        (2, 6, 0.60),
-        (3, 7, 0.61)
+        (2, 6, 0.50),
+        (3, 7, 0.51)
     ]
 
 

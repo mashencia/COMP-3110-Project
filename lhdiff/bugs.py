@@ -195,3 +195,43 @@ def find_bug_intro(history):
 # same functions under the names used in tests/test_bugs.py
 analyze_fix = blame_fix
 guarded_lines = added_lines_context
+
+def main(argv=None):
+    """python -m lhdiff.bugs HISTORY.json
+
+    HISTORY.json is either one commit history (a list of commits, oldest first) or a list
+    of test cases {"name", "commits", "expected"} like dataset/bugs_test_data.json.
+    Prints each bug-fixing commit and the commit it traces back to.
+    """
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(prog="lhdiff.bugs", description="Find bug-introducing commits from bug-fixing commits.")
+    parser.add_argument("history", help="JSON file: a commit history, or a list of test cases")
+    args = parser.parse_args(argv)
+    with open(args.history, encoding="utf-8") as f:
+        data = json.load(f)
+
+    cases = data if data and isinstance(data[0], dict) and "commits" in data[0] else [{"name": args.history, "commits": data}]
+    checked = correct = 0
+    for case in cases:
+        found = find_bug_intro(case["commits"])
+        expected = case.get("expected")
+        print(f"{case['name']}:")
+        if not found:
+            print("  no bug-fixing commits")
+        for fix, intro in found.items():
+            line = f"  fix {fix} -> introduced by {intro}"
+            if expected is not None:
+                ok = expected.get(fix) == intro
+                line += "   (correct)" if ok else f"   (expected {expected.get(fix)})"
+            print(line)
+        if expected is not None:
+            checked += 1
+            correct += found == expected
+    if checked:
+        print(f"\n{correct}/{checked} histories fully correct")
+
+
+if __name__ == "__main__":
+    main()

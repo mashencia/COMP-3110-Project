@@ -30,7 +30,7 @@ from .candidates import CONTENT_WEIGHT, CONTEXT_WEIGHT, _content_similarity, _co
 from .models import Line
 
 GAP_THRESHOLD = 0.4   # minimum combined similarity to pair two lines in a gap
-MIN_CONTENT = 0.15    # and at least this much similarity of the line text itself
+MIN_CONTENT = 0.4     # the line text itself must also clear the gap threshold
 MAX_CELLS = 250_000   # skip gaps bigger than this many old x new pairs 
 
 _NEG = float("-inf")
