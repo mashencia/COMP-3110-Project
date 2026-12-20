@@ -30,14 +30,17 @@ The pipeline in `lhdiff/` runs these steps in order:
 
 | Step | File | What it does |
 |---|---|---|
-| 1. Preprocess | `preprocess.py` | Normalises lines (whitespace, case) and numbers them |
-| 2. Unchanged lines | `unchanged.py` | Matches identical lines in order with `difflib` |
-| 3. Candidates | `candidates.py` | For each leftover old line, finds likely new lines by text similarity (Levenshtein) and surrounding-context similarity (cosine) |
-| 4. Conflicts | `conflicts.py` | Rescores candidates, drops weak ones (threshold 0.5), prefers candidates near the expected position, resolves two old lines claiming the same new line |
-| 4b. Gap alignment | `gaps.py` | Pairs heavily edited lines (e.g. variables renamed) by position between unchanged lines |
-| 5. Splits and merges | `split.py` | Detects one old line becoming several new lines, and several old lines folded into one |
+| 1. Preprocess | `preprocess.py` | Normalises lines (lowercase, collapse whitespace) and numbers them |
+| 2. Unchanged lines | `unchanged.py` | Matches identical lines in order: common prefix/suffix, then `difflib` |
+| 3. Candidates | `candidates.py` | For each leftover old line, scores leftover new lines: 0.6 × text similarity (Levenshtein) + 0.4 × context similarity (cosine of the 4 lines above and below) |
+| 4. Conflicts | `conflicts.py` | Rescores candidates, drops weak ones (threshold 0.5), requires context support for lines whose text appears several times in the new file (e.g. `}`), resolves two old lines claiming the same new line |
+| 4a. Position refinement | `conflicts.py` | Among near-equal candidates (repeated code), prefers the one that keeps the old line next to its matched neighbours |
+| 4b. Gap alignment | `gaps.py` | Pairs heavily edited lines (e.g. variables renamed) by position between unchanged lines, if their text is still at least 40% similar |
+| 5. Splits | `split.py` | One old line becoming several new lines. A new line only joins if it shares words with the old line and brings the joined text closer by at least 0.03 |
+| 5a. Split recovery | `split.py` | Splits whose pieces are too small to be matched on their own: compares an unmatched old line with 2-3 consecutive unmatched new lines joined together (at least 95% similar) |
+| 5b. Merges | `split.py` | Several old lines folded into one new line, including pieces of a merge that an earlier step already matched |
 
-`pipeline.py` ties the steps together (`track_lines`, `track_files`).
+`pipeline.py` ties the steps together (`track_lines`, `track_files`) and checks each step's output against its contract. Every step after 2 can be switched off, e.g. `track_files(a, b, steps=Steps(gaps=None))`.
 
 ## Bug-introducing changes (bonus)
 
@@ -49,15 +52,15 @@ The pipeline in `lhdiff/` runs these steps in order:
 4. The commit that last wrote or edited the most traced lines is the bug-introducing commit.
 
 ```
-python -m lhdiff.bugs dataset/bugs_test_data.json
+python -m lhdiff.bugs dataset/bugs_test_data.json      # prints each fix -> introducing commit (12/12 correct)
 ```
 
-A commit history is a list of `{"id": ..., "msg": ..., "lines": [...]}` objects, oldest first.
+A commit history is a list of `{"id": ..., "msg": ..., "lines": [...]}` objects, oldest first. The command also accepts a file with a single history.
 
 ## Tests and evaluation
 
 ```
-python -m pytest tests evaluation/test_evaluator.py
+python -m pytest tests evaluation/test_evaluator.py      # 168 tests
 ```
 
 Accuracy against ground truth (correct mappings / total, `-1` counts as correct only when the ground truth is `-1`):
@@ -76,10 +79,21 @@ Latest results:
 | Dataset | Mappings | Correct | Accuracy |
 |---|---|---|---|
 | Our dataset (25 pairs) | 120 | 120 | 100.00% |
-| EvaluationDataset (27 cases) | 286 | 255 | 89.16% |
-| Combined | 406 | 375 | 92.36% |
+| EvaluationDataset (27 cases) | 286 | 262 | 91.61% |
+| Combined | 406 | 382 | 94.09% |
 
-EvaluationDataset excludes version-1 files compared with themselves, and one case not marked `CHECKED=TRUE` (see `evaluation/results/final/evaluation_notes.json`). `evaluation/results/preliminary/` holds old baseline numbers and should be ignored.
+EvaluationDataset excludes version-1 files compared with themselves, and one case not marked `CHECKED=TRUE` (see `evaluation/results/final/evaluation_notes.json`). `evaluation/results/preliminary/` holds the steps 1-2-only baseline and should not be reported as final.
+
+Two of the 24 EvaluationDataset errors are line splits in `RefreshLocal`: we output both new lines (`92 -> 64,65`), but the benchmark lists them as alternatives (`64`, or `ALT 65`), so exact-match scoring counts our answer as wrong. Counting a split as correct when every line in it is an accepted alternative gives 264/286 (92.31%).
+
+### Experiments
+
+```
+python experiments/ablation.py             # accuracy with each step / fix switched off
+python experiments/mutation_benchmark.py   # held-out check on synthetic edits of real source files
+```
+
+`mutation_benchmark.py` applies known edits (renames, small edits, splits, merges, deletions, insertions, a moved block) to 20 Python standard library modules, 3 versions each, so the ground truth is exact and none of it was used for tuning. Current result: 99.74% of ~20,000 lines (52 errors, down from 129 before the improvements in steps 4, 4a, 4b, 5 and 5b).
 
 ## Repository layout
 
@@ -98,4 +112,4 @@ Each `dataset/pair_*/mappings.xml` has one `<mapping old="N" new="M"/>` per old 
 
 ## Acknowledgements
 
-The approach follows the LHDiff line-tracking technique (Asaduzzaman et al.). The bug-introducing-change idea is based on the SZZ algorithm.
+The approach follows the LHDiff line-tracking technique (Asaduzzaman et al., ICSM 2013): preprocessing, unchanged-line detection, candidate generation with 0.6/0.4 content/context weights over a 4-line context window, conflict resolution and line-split detection. Step 2 uses Python's built-in `difflib`; steps 3-5 use the `python-Levenshtein` package (`levenshtein` on PyPI). The bug-introducing-change idea is based on the SZZ algorithm (Śliwerski, Zimmermann and Zeller, 2005).

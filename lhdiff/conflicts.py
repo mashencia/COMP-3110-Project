@@ -18,6 +18,7 @@ Contract (checked by pipeline.py - you'll get a clear error if it's broken):
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import Dict, List
 
 from .models import Candidate, Line
@@ -71,6 +72,33 @@ def filter_candidates(scored_candidates):
     ]
 
 
+# A new line whose exact text appears more than once in the new file ("}", "try {",
+# "} catch (JavaModelException e) {") can't be told apart from its copies by its text:
+# every copy gets the same content score. For those, the surrounding lines must agree at
+# least a little (context similarity >= DUPLICATE_CONTEXT_MIN) or the pair is dropped.
+# Without this, a deleted "}" gets matched to a leftover "}" hundreds of lines away.
+# Any value from 0.10 to 0.40 gives the same or better results on both datasets; we use 0.25.
+DUPLICATE_CONTEXT_MIN = 0.25
+
+
+class _DuplicateCheck:
+    def __init__(self, old_lines, new_lines):
+        self.counts = Counter(l.norm for l in new_lines if not l.is_blank)
+        self.new_text = {l.number: l.norm for l in new_lines}
+        self.old_ctx = _context_vectors(old_lines)
+        self.new_ctx = _context_vectors(new_lines)
+
+    def ok(self, old_number, new_number):
+        if self.counts[self.new_text[new_number]] < 2:
+            return True  # unique text: the content score is meaningful on its own
+        return _cosine(self.old_ctx[old_number], self.new_ctx[new_number]) >= DUPLICATE_CONTEXT_MIN
+
+
+def drop_ambiguous_duplicates(scored_candidates, old_lines, new_lines):
+    check = _DuplicateCheck(old_lines, new_lines)
+    return [c for c in scored_candidates if check.ok(c[0], c[1])]
+
+
 def resolve_conflicts(
     candidates: Dict[int, List[Candidate]],
     old_lines: List[Line],
@@ -79,6 +107,9 @@ def resolve_conflicts(
 
     #recalculate exact similarity scores
     scored_candidates = score_candidates(candidates, old_lines, new_lines)
+
+    #duplicated lines ("}") need some support from their surroundings
+    scored_candidates = drop_ambiguous_duplicates(scored_candidates, old_lines, new_lines)
 
     #remove candidates below the threshold
     filtered_candidates = filter_candidates(scored_candidates)
@@ -96,3 +127,82 @@ def resolve_conflicts(
             used_new_lines.add(new_number)
 
     return mappings
+
+
+# Step 4a - position-aware refinement (added during integration).
+#
+# Step 4 picks the highest-scoring candidate for each old line. When a file has
+# repeated code (copied blocks, renamed copies), several new lines score almost the
+# same and the pick is close to random. Lines usually move together, so among
+# candidates that pass the threshold we give a small bonus to the one that keeps the
+# old line next to the same neighbours it had before (its previous/next non-blank
+# old line is matched to the previous/next non-blank new line).
+#
+# ADJACENCY_BONUS: results are identical for any value from 0.10 to 0.30, we use the middle.
+
+ADJACENCY_BONUS = 0.15
+MAX_ROUNDS = 3
+
+
+def _neighbours(lines: List[Line]):
+    """previous / next non-blank line number for every non-blank line."""
+    prev, nxt, last = {}, {}, None
+    for line in lines:
+        if line.is_blank:
+            continue
+        if last is not None:
+            prev[line.number] = last
+            nxt[last] = line.number
+        last = line.number
+    return prev, nxt
+
+
+def refine_by_position(
+    candidates: Dict[int, List[Candidate]],
+    chosen: Dict[int, int],
+    anchors: Dict[int, int],
+    old_lines: List[Line],
+    new_lines: List[Line],
+) -> Dict[int, int]:
+    """Re-pick step 4's matches using adjacency as a tie-breaker.
+
+    candidates : step 3 output
+    chosen     : step 4 output {old: new}
+    anchors    : step 2 output {old: new} (unchanged lines)
+    Returns the same old lines, possibly with different (still unused) new lines.
+    """
+    if not chosen:
+        return chosen
+    chosen = dict(chosen)
+    duplicates = _DuplicateCheck(old_lines, new_lines)
+    old_prev, old_next = _neighbours(old_lines)
+    new_prev, new_next = _neighbours(new_lines)
+    score = {o: {c.new: c.score for c in cands} for o, cands in candidates.items()}
+
+    for _ in range(MAX_ROUNDS):
+        full = {**anchors, **chosen}
+        owner = {n: o for o, n in full.items()}
+        changed = False
+        for o in sorted(chosen):
+            current = chosen[o]
+
+            def adjacency(n):
+                before = old_prev.get(o) in full and full[old_prev[o]] == new_prev.get(n)
+                after = old_next.get(o) in full and full[old_next[o]] == new_next.get(n)
+                return int(before) + int(after)
+
+            best, best_value = current, score[o][current] + ADJACENCY_BONUS * adjacency(current)
+            for n, s in score[o].items():
+                if s < SIMILARITY_THRESHOLD or (n != current and (n in owner or not duplicates.ok(o, n))):
+                    continue
+                value = s + ADJACENCY_BONUS * adjacency(n)
+                if value > best_value + 1e-9:
+                    best, best_value = n, value
+            if best != current:
+                del owner[current]
+                owner[best] = o
+                chosen[o] = full[o] = best
+                changed = True
+        if not changed:
+            break
+    return chosen

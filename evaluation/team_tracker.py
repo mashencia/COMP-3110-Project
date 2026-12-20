@@ -4,6 +4,8 @@ The existing pipeline returns TrackResult.mapping = {old_line: [new_lines...]}
 and omits old lines with no match. The evaluator requires one old-line decision,
 using -1 for no match. Do not replace missing mappings with ground truth.
 """
+from __future__ import annotations  # lets the `list[int] | int` hint below work on Python 3.9
+
 from pathlib import Path
 import importlib.util
 import sys

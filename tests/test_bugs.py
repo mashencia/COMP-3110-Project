@@ -5,7 +5,7 @@ import pytest
 
 from lhdiff.bugs import analyze_fix, changed_lines, find_bug_intro, guarded_lines, is_bugfix
 
-DATA = json.loads((Path(__file__).parent / "data" / "bugs_testdata.json").read_text(encoding="utf-8"))
+DATA = json.loads((Path(__file__).parent.parent / "dataset" / "bugs_test_data.json").read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("case", DATA, ids=[c["name"] for c in DATA])
