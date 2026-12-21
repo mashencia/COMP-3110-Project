@@ -13,13 +13,14 @@ import pytest
 
 from lhdiff import Candidate, PipelineError, format_table, full_mapping, track_files, track_lines
 from lhdiff.__main__ import main
-from lhdiff.pipeline import GAP, MERGE, SIMILAR, SPLIT, UNCHANGED, Steps
+from lhdiff.pipeline import EXTEND, GAP, MERGE, SIMILAR, SPLIT, UNCHANGED, Steps
 
 DATA = Path(__file__).parent / "data"
 READER = (DATA / "reader_old.java", DATA / "reader_new.java")
 
 
-def fake_steps(candidates=None, chosen=None, refine=None, gaps=None, splits=None, recover=None, merges=None, spy=None):
+def fake_steps(candidates=None, chosen=None, refine=None, gaps=None, splits=None, recover=None, merges=None,
+               extend=None, spy=None):
     """Steps whose output is fixed in advance. Unset optional steps are switched off."""
 
     def cand(old_lines, new_lines, left, right):
@@ -43,6 +44,7 @@ def fake_steps(candidates=None, chosen=None, refine=None, gaps=None, splits=None
         splits=split,
         recover=recover,
         merges=merges,
+        extend=extend,
     )
 
 
@@ -83,7 +85,8 @@ def test_merge_of_two_old_lines():
 
 
 def test_every_step_can_be_switched_off():
-    off = Steps(candidates=None, conflicts=None, refine=None, gaps=None, splits=None, recover=None, merges=None)
+    off = Steps(candidates=None, conflicts=None, refine=None, gaps=None, splits=None, recover=None, merges=None,
+                extend=None)
     result = track_files(*READER, steps=off)
     assert result.mapping == {1: [1], 2: [3], 4: [5], 8: [9]}  # step 2 only
 
@@ -165,6 +168,12 @@ def test_step5b_merges_can_share_a_new_line():
     assert result.source[5] == MERGE
 
 
+def test_step5c_matches_are_added_and_tagged():
+    steps = fake_steps(extend=lambda old, new, mapping, free_old, free_new: {5: 6})
+    result = track_files(*READER, steps=steps)
+    assert result.mapping[5] == [6] and result.source[5] == EXTEND
+
+
 # --------------------------------------------------------------- contracts
 
 def test_step3_cannot_point_at_a_line_step2_already_matched():
@@ -234,6 +243,12 @@ def test_step5_cannot_take_an_already_matched_new_line():
 def test_step5a_must_use_unmatched_lines():
     steps = fake_steps(recover=lambda old, new, free_old, free_new: {3: [3, 4]})  # new 3 is taken
     with pytest.raises(PipelineError, match="Step 5a"):
+        track_files(*READER, steps=steps)
+
+
+def test_step5c_cannot_reuse_a_matched_line():
+    steps = fake_steps(extend=lambda old, new, mapping, free_old, free_new: {5: 3})  # new 3 is taken
+    with pytest.raises(PipelineError, match="Step 5c"):
         track_files(*READER, steps=steps)
 
 

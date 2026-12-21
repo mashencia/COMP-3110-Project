@@ -31,7 +31,7 @@ The pipeline in `lhdiff/` runs these steps in order:
 | Step | File | What it does |
 |---|---|---|
 | 1. Preprocess | `preprocess.py` | Normalises lines (lowercase, collapse whitespace) and numbers them |
-| 2. Unchanged lines | `unchanged.py` | Matches identical lines in order: common prefix/suffix, then `difflib` |
+| 2. Unchanged lines | `unchanged.py` | Matches identical lines in order: common prefix/suffix, then `difflib`. Punctuation-only lines (`}`, `);`) never start a match on their own |
 | 3. Candidates | `candidates.py` | For each leftover old line, scores leftover new lines: 0.6 × text similarity (Levenshtein) + 0.4 × context similarity (cosine of the 4 lines above and below) |
 | 4. Conflicts | `conflicts.py` | Rescores candidates, drops weak ones (threshold 0.5), requires context support for lines whose text appears several times in the new file (e.g. `}`), resolves two old lines claiming the same new line |
 | 4a. Position refinement | `conflicts.py` | Among near-equal candidates (repeated code), prefers the one that keeps the old line next to its matched neighbours |
@@ -39,6 +39,7 @@ The pipeline in `lhdiff/` runs these steps in order:
 | 5. Splits | `split.py` | One old line becoming several new lines. A new line only joins if it shares words with the old line and brings the joined text closer by at least 0.03 |
 | 5a. Split recovery | `split.py` | Splits whose pieces are too small to be matched on their own: compares an unmatched old line with 2-3 consecutive unmatched new lines joined together (at least 95% similar) |
 | 5b. Merges | `split.py` | Several old lines folded into one new line, including pieces of a merge that an earlier step already matched |
+| 5c. Neighbour extension | `gaps.py` | An unmatched line next to a matched one takes the free line next to that match, if they are similar enough (same bar as 4b) |
 
 `pipeline.py` ties the steps together (`track_lines`, `track_files`) and checks each step's output against its contract. Every step after 2 can be switched off, e.g. `track_files(a, b, steps=Steps(gaps=None))`.
 
@@ -60,7 +61,7 @@ A commit history is a list of `{"id": ..., "msg": ..., "lines": [...]}` objects,
 ## Tests and evaluation
 
 ```
-python -m pytest tests evaluation/test_evaluator.py      # 168 tests
+python -m pytest tests evaluation/test_evaluator.py      # 177 tests
 ```
 
 Accuracy against ground truth (correct mappings / total, `-1` counts as correct only when the ground truth is `-1`):
@@ -79,12 +80,12 @@ Latest results:
 | Dataset | Mappings | Correct | Accuracy |
 |---|---|---|---|
 | Our dataset (25 pairs) | 120 | 120 | 100.00% |
-| EvaluationDataset (27 cases) | 286 | 262 | 91.61% |
-| Combined | 406 | 382 | 94.09% |
+| EvaluationDataset (27 cases) | 286 | 264 | 92.31% |
+| Combined | 406 | 384 | 94.58% |
 
 EvaluationDataset excludes version-1 files compared with themselves, and one case not marked `CHECKED=TRUE` (see `evaluation/results/final/evaluation_notes.json`). `evaluation/results/preliminary/` holds the steps 1-2-only baseline and should not be reported as final.
 
-Two of the 24 EvaluationDataset errors are line splits in `RefreshLocal`: we output both new lines (`92 -> 64,65`), but the benchmark lists them as alternatives (`64`, or `ALT 65`), so exact-match scoring counts our answer as wrong. Counting a split as correct when every line in it is an accepted alternative gives 264/286 (92.31%).
+Two of the 22 EvaluationDataset errors are line splits in `RefreshLocal`: we output both new lines (`92 -> 64,65`), but the benchmark lists them as alternatives (`64`, or `ALT 65`), so exact-match scoring counts our answer as wrong. Counting a split as correct when every line in it is an accepted alternative gives 266/286 (93.01%).
 
 ### Experiments
 
@@ -93,7 +94,7 @@ python experiments/ablation.py             # accuracy with each step / fix switc
 python experiments/mutation_benchmark.py   # held-out check on synthetic edits of real source files
 ```
 
-`mutation_benchmark.py` applies known edits (renames, small edits, splits, merges, deletions, insertions, a moved block) to 20 Python standard library modules, 3 versions each, so the ground truth is exact and none of it was used for tuning. Current result: 99.74% of ~20,000 lines (52 errors, down from 129 before the improvements in steps 4, 4a, 4b, 5 and 5b).
+`mutation_benchmark.py` applies known edits (renames, small edits, splits, merges, deletions, insertions, a moved block) to 20 Python standard library modules, 3 versions each, so the ground truth is exact and none of it was used for tuning. Current result: 99.75% of ~20,000 lines (49 errors, down from 129 before the improvements in steps 2, 4, 4a, 4b, 5, 5b and 5c).
 
 ## Repository layout
 

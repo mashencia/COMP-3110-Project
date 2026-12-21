@@ -24,8 +24,8 @@ new_dataset,pair_22_password_rules,5,5,0,100.0,0
 new_dataset,pair_23_file_reader,5,5,0,100.0,0
 new_dataset,pair_24_weather_summary,5,5,0,100.0,0
 new_dataset,pair_25_notification,5,5,0,100.0,0
-professor_eclipse,ASTResolving_v2,18,16,2,88.88888888888889,201
-professor_eclipse,ArrayReference_v2,12,11,1,91.66666666666667,182
+professor_eclipse,ASTResolving_v2,18,17,1,94.44444444444444,201
+professor_eclipse,ArrayReference_v2,12,12,0,100.0,182
 professor_eclipse,BaseTypes_v2,10,10,0,100.0,4
 professor_eclipse,BaseTypes_v3,10,10,0,100.0,4
 professor_eclipse,BaseTypes_v4,10,10,0,100.0,4
@@ -33,12 +33,12 @@ professor_eclipse,BaseTypes_v5,10,10,0,100.0,4
 professor_eclipse,BaseTypes_v6,10,10,0,100.0,4
 professor_eclipse,BaseTypes_v7,10,10,0,100.0,4
 professor_eclipse,BuildPathsPropertyPage_v2,13,12,1,92.3076923076923,131
-professor_eclipse,CPListLabelProvider_v2,12,11,1,91.66666666666667,189
+professor_eclipse,CPListLabelProvider_v2,12,10,2,83.33333333333333,189
 professor_eclipse,CompilationUnitDocumentProvider_v2,17,15,2,88.23529411764706,395
 professor_eclipse,DeltaProcessor_v2,12,9,3,75.0,2027
 professor_eclipse,DialogCustomize_v2,8,8,0,100.0,874
 professor_eclipse,DirectoryDialog_v2,3,3,0,100.0,236
-professor_eclipse,FontData_v2,14,13,1,92.85714285714286,288
+professor_eclipse,FontData_v2,14,14,0,100.0,288
 professor_eclipse,GC_v2,13,13,0,100.0,2196
 professor_eclipse,GC2_v2,11,11,0,100.0,1817
 professor_eclipse,JavaCodeScanner_v2,13,13,0,100.0,110

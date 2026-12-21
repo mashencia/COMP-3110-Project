@@ -97,11 +97,26 @@ def test_matches_are_one_to_one_and_in_order():
 
 
 def test_frequent_lines_still_match_in_big_files():
-    # 300-line file where every statement was edited but the "}" lines
-    # stayed. "}" is >1% of the file, so with difflib's default
-    # autojunk=True only 1 of the 150 braces gets matched.
-    old = "".join(f"x{i} = 1;\n}}\n" for i in range(150))
-    new = "".join(f"x{i} = 2;\n}}\n" for i in range(150))
+    # 300-line file where every statement was edited but the "return total;"
+    # lines stayed. They are >1% of the file, so with difflib's default
+    # autojunk=True only 1 of the 150 gets matched.
+    old = "".join(f"x{i} = 1;\nreturn total;\n" for i in range(150))
+    new = "".join(f"x{i} = 2;\nreturn total;\n" for i in range(150))
     result = run(old, new)
     assert len(result.matches) == 150
     assert all(o == n and o % 2 == 0 for o, n in result.matches.items())
+
+
+def test_isolated_punctuation_lines_are_left_for_later_steps():
+    # A "}" between two changed lines says nothing about where it belongs, so
+    # step 2 does not anchor on it; steps 3-4 pick the right copy using context.
+    result = run("x_old\nstart();\nfoo(1);\n}\nbar(1);\nend();\ny_old\n",
+                 "x_new\nstart();\nfoo(2);\n}\nbar(2);\nend();\ny_new\n")
+    assert result.matches == {2: 2, 6: 6}
+    assert 4 in [l.number for l in result.left]
+
+
+def test_punctuation_inside_an_unchanged_run_is_still_matched():
+    result = run("start_old();\na = 1;\nb = 2;\n}\nc = 3;\nd = 4;\nchanged_old();\n",
+                 "start_new();\na = 1;\nb = 2;\n}\nc = 3;\nd = 4;\nchanged_new();\n")
+    assert result.matches == {2: 2, 3: 3, 4: 4, 5: 5, 6: 6}

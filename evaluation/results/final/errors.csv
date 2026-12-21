@@ -1,15 +1,13 @@
 dataset,case,old,expected,predicted,status
 professor_eclipse,ASTResolving_v2,114,112,111,change
-professor_eclipse,ASTResolving_v2,130,133,-1,eliminate
-professor_eclipse,ArrayReference_v2,177,167,-1,eliminate
 professor_eclipse,BuildPathsPropertyPage_v2,63,-1,53,spurious
 professor_eclipse,CPListLabelProvider_v2,149,-1,174,spurious
+professor_eclipse,CPListLabelProvider_v2,153,-1,176,spurious
 professor_eclipse,CompilationUnitDocumentProvider_v2,199,192,188,change
 professor_eclipse,CompilationUnitDocumentProvider_v2,206,-1,199,spurious
 professor_eclipse,DeltaProcessor_v2,2019,-1,2083,spurious
 professor_eclipse,DeltaProcessor_v2,2023,-1,118,spurious
 professor_eclipse,DeltaProcessor_v2,2028,-1,2089,spurious
-professor_eclipse,FontData_v2,104,110,120,change
 professor_eclipse,PluginSearchScope_v2,76,66,71,change
 professor_eclipse,RefreshLocal_v2,92,64 | 65,"64,65",change
 professor_eclipse,RefreshLocal_v2,94,67 | 68,"67,68",change

@@ -11,6 +11,7 @@ Runs every step in order and merges their results into one mapping:
     5  splits                split.py        one old line -> several new lines
     5a split recovery        split.py        splits whose pieces were too small to match first
     5b merges                split.py        several old lines -> one new line
+    5c neighbour extension   gaps.py         unmatched line next to a match -> the free line next to it
 
 After each of steps 3-5b the output is checked against that step's contract. If a
 step breaks it (e.g. two old lines matched to the same new line), you get a
@@ -34,7 +35,7 @@ from typing import Callable, Dict, List, Optional, Set, Union
 
 from .candidates import generate_candidates
 from .conflicts import refine_by_position, resolve_conflicts
-from .gaps import align_gaps
+from .gaps import align_gaps, extend_runs
 from .models import Candidate, Line, Mapping
 from .preprocess import preprocess_text, read_file
 from .split import detect_merges, detect_splits, recover_unmatched_splits
@@ -46,6 +47,7 @@ SIMILAR = "similar"      # steps 3 + 4 (+ 4a)
 GAP = "gap"              # step 4b
 SPLIT = "split"          # step 5
 MERGE = "merge"          # step 5b
+EXTEND = "extend"        # step 5c
 
 
 class PipelineError(Exception):
@@ -63,6 +65,7 @@ class Steps:
     splits: Optional[Callable] = detect_splits            # 5
     recover: Optional[Callable] = recover_unmatched_splits  # 5a
     merges: Optional[Callable] = detect_merges            # 5b
+    extend: Optional[Callable] = extend_runs              # 5c
 
 
 @dataclass
@@ -168,6 +171,18 @@ def track_lines(
         for o, ns in merged.items():
             mapping[o] = list(ns)
             source[o] = MERGE
+
+    # Step 5c
+    if steps.extend:
+        taken_new = {n for ns in mapping.values() for n in ns}
+        free_old = left_set - set(mapping)
+        free_new = right_set - taken_new
+        extended = steps.extend(old_lines, new_lines, {o: list(ns) for o, ns in mapping.items()},
+                                set(free_old), set(free_new))
+        _check_one_to_one(extended, free_old, free_new, "Step 5c (gaps.py extend_runs)")
+        for o, n in extended.items():
+            mapping[o] = [n]
+            source[o] = EXTEND
 
     final = {o: sorted(set(ns)) for o, ns in sorted(mapping.items()) if ns}
     source = {o: source[o] for o in final}
