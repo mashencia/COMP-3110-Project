@@ -132,7 +132,7 @@ professor_eclipse,ASTResolving_v2,125,127,127,correct
 professor_eclipse,ASTResolving_v2,126,128,128,correct
 professor_eclipse,ASTResolving_v2,127,129,129,correct
 professor_eclipse,ASTResolving_v2,128,130,130,correct
-professor_eclipse,ASTResolving_v2,130,133,-1,eliminate
+professor_eclipse,ASTResolving_v2,130,133,133,correct
 professor_eclipse,ASTResolving_v2,131,134,134,correct
 professor_eclipse,ASTResolving_v2,132,135,135,correct
 professor_eclipse,ASTResolving_v2,133,136,136,correct
@@ -148,7 +148,7 @@ professor_eclipse,ArrayReference_v2,173,172,172,correct
 professor_eclipse,ArrayReference_v2,174,173,173,correct
 professor_eclipse,ArrayReference_v2,175,-1,-1,correct
 professor_eclipse,ArrayReference_v2,176,174,174,correct
-professor_eclipse,ArrayReference_v2,177,167,-1,eliminate
+professor_eclipse,ArrayReference_v2,177,167,167,correct
 professor_eclipse,BaseTypes_v2,4,4,4,correct
 professor_eclipse,BaseTypes_v2,5,5,5,correct
 professor_eclipse,BaseTypes_v2,6,6,6,correct
@@ -230,7 +230,7 @@ professor_eclipse,CPListLabelProvider_v2,149,-1,174,spurious
 professor_eclipse,CPListLabelProvider_v2,150,140,140,correct
 professor_eclipse,CPListLabelProvider_v2,151,-1,-1,correct
 professor_eclipse,CPListLabelProvider_v2,152,-1,-1,correct
-professor_eclipse,CPListLabelProvider_v2,153,-1,-1,correct
+professor_eclipse,CPListLabelProvider_v2,153,-1,176,spurious
 professor_eclipse,CPListLabelProvider_v2,154,141,141,correct
 professor_eclipse,CPListLabelProvider_v2,155,-1,-1,correct
 professor_eclipse,CPListLabelProvider_v2,156,142,142,correct
@@ -282,7 +282,7 @@ professor_eclipse,FontData_v2,99,103,103,correct
 professor_eclipse,FontData_v2,100,104,104,correct
 professor_eclipse,FontData_v2,101,105,105,correct
 professor_eclipse,FontData_v2,102,106,106,correct
-professor_eclipse,FontData_v2,104,110,120,change
+professor_eclipse,FontData_v2,104,110,110,correct
 professor_eclipse,FontData_v2,105,113,113,correct
 professor_eclipse,FontData_v2,106,114,114,correct
 professor_eclipse,FontData_v2,107,115,115,correct

@@ -103,3 +103,84 @@ def _align(olds, news, old_by, new_by, old_ctx, new_ctx, threshold) -> Dict[int,
         else:
             j -= 1
     return pairs
+
+
+# Step 5c - neighbour extension (added during integration).
+#
+# After every other step, an old line can still be unmatched although the line
+# right before or after it is matched and the new line next to that match is free:
+# e.g. one branch of an if-chain rewritten as a switch case scores 0.49, just under
+# step 4's threshold, while the lines around it were matched. Lines usually move
+# together, so we extend matched runs: the unmatched old line takes the free new line
+# next to its neighbour's match if they pass the same bar as gap alignment
+# (combined score >= GAP_THRESHOLD and text similarity >= MIN_CONTENT).
+# Repeated until nothing changes, so a run can grow by more than one line.
+
+MAX_EXTEND_ROUNDS = 5
+
+
+def _nonblank_neighbours(lines: List[Line]):
+    prev: Dict[int, int] = {}
+    nxt: Dict[int, int] = {}
+    last = None
+    for line in lines:
+        if line.is_blank:
+            continue
+        if last is not None:
+            prev[line.number] = last
+            nxt[last] = line.number
+        last = line.number
+    return prev, nxt
+
+
+def extend_runs(
+    old_lines: List[Line],
+    new_lines: List[Line],
+    mapping: Dict[int, List[int]],
+    free_old: Set[int],
+    free_new: Set[int],
+) -> Dict[int, int]:
+    """Return {old: new} for unmatched lines that continue a matched neighbour's run.
+
+    mapping  : every match so far {old: [new, ...]}; only one-line matches are extended
+    free_old : old lines still unmatched (and allowed to be matched)
+    free_new : new lines still unmatched (and allowed to be matched)
+    """
+    if not free_old or not free_new:
+        return {}
+    old_by = {l.number: l for l in old_lines}
+    new_by = {l.number: l for l in new_lines}
+    old_ctx = _context_vectors(old_lines)
+    new_ctx = _context_vectors(new_lines)
+    old_prev, old_next = _nonblank_neighbours(old_lines)
+    new_prev, new_next = _nonblank_neighbours(new_lines)
+
+    single = {o: ns[0] for o, ns in mapping.items() if len(ns) == 1}
+    free_old, free_new = set(free_old), set(free_new)
+    added: Dict[int, int] = {}
+
+    for _ in range(MAX_EXTEND_ROUNDS):
+        changed = False
+        for o in sorted(free_old):
+            options = set()
+            p = old_prev.get(o)
+            if p in single and new_next.get(single[p]) in free_new:
+                options.add(new_next[single[p]])
+            q = old_next.get(o)
+            if q in single and new_prev.get(single[q]) in free_new:
+                options.add(new_prev[single[q]])
+            best = None
+            for n in sorted(options):
+                content = _content_similarity(old_by[o].norm, new_by[n].norm)
+                score = CONTENT_WEIGHT * content + CONTEXT_WEIGHT * _cosine(old_ctx[o], new_ctx[n])
+                if score >= GAP_THRESHOLD and content >= MIN_CONTENT and (best is None or score > best[0]):
+                    best = (score, n)
+            if best is not None:
+                n = best[1]
+                added[o] = single[o] = n
+                free_old.discard(o)
+                free_new.discard(n)
+                changed = True
+        if not changed:
+            break
+    return added

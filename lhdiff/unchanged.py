@@ -21,6 +21,14 @@ first lines them up the way a person would.
 Why autojunk=False? By default difflib ignores lines that appear in more than
 1% of a file with 200+ lines (e.g. "}" or blank lines) - so in big files it
 would never match closing braces. We want every line considered.
+
+Why are punctuation-only lines ("}", "{", ");") junk? They carry no information
+of their own, so difflib should not anchor a match on one: an isolated "}"
+between two changed lines would be paired with whichever "}" comes first, often
+the wrong one. As junk, such a line is still matched when it extends a longer
+run of identical lines (difflib adds junk at the edges of a match), and the
+prefix/suffix step still matches it. Otherwise it is left for steps 3-4, which
+use the surrounding lines to pick the right copy.
 """
 
 from __future__ import annotations
@@ -30,6 +38,11 @@ from difflib import SequenceMatcher
 from typing import Dict, List
 
 from .models import Line
+
+
+def _is_junk(norm: str) -> bool:
+    """A non-blank line with no letters or digits, e.g. "}" or ");"."""
+    return norm != "" and not any(ch.isalnum() for ch in norm)
 
 
 @dataclass
@@ -59,7 +72,7 @@ def match_unchanged(old: List[Line], new: List[Line]) -> UnchangedResult:
         matches[old[end_a].number] = new[end_b].number
 
     # 2. difflib on the middle part
-    matcher = SequenceMatcher(None, a[start:end_a], b[start:end_b], autojunk=False)
+    matcher = SequenceMatcher(_is_junk, a[start:end_a], b[start:end_b], autojunk=False)
     for block in matcher.get_matching_blocks():
         for k in range(block.size):
             i = start + block.a + k

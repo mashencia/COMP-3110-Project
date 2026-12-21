@@ -20,10 +20,12 @@ import evaluate as ev  # noqa: E402
 import lhdiff.conflicts as conflicts  # noqa: E402
 import lhdiff.gaps as gaps  # noqa: E402
 import lhdiff.split as split  # noqa: E402
+import lhdiff.unchanged as unchanged  # noqa: E402
 from lhdiff import track_files  # noqa: E402
 from lhdiff.pipeline import Steps  # noqa: E402
 
-ONLY_DIFFLIB = dict(candidates=None, conflicts=None, refine=None, gaps=None, splits=None, recover=None, merges=None)
+ONLY_DIFFLIB = dict(candidates=None, conflicts=None, refine=None, gaps=None, splits=None, recover=None, merges=None,
+                    extend=None)
 
 # (label, pipeline steps to switch off, module settings to change)
 CONFIGS = [
@@ -34,6 +36,8 @@ CONFIGS = [
     ("Without 5 split detection", {"splits": None}, {}),
     ("Without 5a split recovery", {"recover": None}, {}),
     ("Without 5b merge detection", {"merges": None}, {}),
+    ("Without 5c neighbour extension", {"extend": None}, {}),
+    ("Step 2 without junk lines (punctuation-only lines can anchor)", {}, {(unchanged, "_is_junk"): (lambda norm: False)}),
     ("Without split word guard", {}, {(split, "SPLIT_GUARD"): False}),
     ("Without minimum split improvement", {}, {(split, "MIN_SPLIT_IMPROVEMENT"): 0.0}),
     ("Without both split rules", {}, {(split, "SPLIT_GUARD"): False, (split, "MIN_SPLIT_IMPROVEMENT"): 0.0}),
