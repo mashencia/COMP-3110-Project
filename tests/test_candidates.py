@@ -87,11 +87,35 @@ def test_content_is_normalized_levenshtein():
     assert cand.content == pytest.approx(0.667, abs=1e-3)  # Levenshtein.ratio gives 0.737
 
 
-def test_blank_lines_do_not_use_up_the_context_window():
+def test_blank_lines_do_not_use_up_the_context_window(monkeypatch):
+    monkeypatch.setattr(candidates, "CONTEXT_IDF", False)  # plain counts: same surroundings score exactly 1
     old = lines("total = 0", "", "", "", "", "x = 1;", "", "print(total)")
     new = lines("total = 0", "x = 2;", "print(total)")
     [cand] = generate_candidates(old, new, pick(old, 6), pick(new, 2))[6]
     assert cand.context == pytest.approx(1.0)
+
+
+def test_rare_context_words_weigh_more_than_common_ones(monkeypatch):
+    monkeypatch.setattr(candidates, "K", 1)  # window = the line above and the line below
+    f = lines("return;", "return;", "return;", "openSettings();", "x = 1;", "return;")
+    ctx = candidates._context_vectors(f)[5]
+    assert ctx["opensettings"] > ctx["return"] > 0  # step 1 lowercases; "return" is on 4 of 6 lines
+    monkeypatch.setattr(candidates, "CONTEXT_IDF", False)
+    assert candidates._context_vectors(f)[5] == {"opensettings": 1, "return": 1}
+
+
+def test_shared_rare_neighbour_beats_shared_common_keyword(monkeypatch):
+    # Both new "x = 1;" lines have the same text. Line 5 still sits under openSettings(),
+    # line 8 only sits between two "return;" lines, which appear all over the file.
+    monkeypatch.setattr(candidates, "K", 1)
+    old = lines("return;", "return;", "return;", "openSettings();", "x = 1;", "return;")
+    new = lines("return;", "return;", "return;", "openSettings();", "x = 1;", "close();",
+                "return;", "x = 1;", "return;")
+    ranked = [c.new for c in generate_candidates(old, new, pick(old, 5), pick(new, 5, 8))[5]]
+    assert ranked == [5, 8]
+    monkeypatch.setattr(candidates, "CONTEXT_IDF", False)  # plain counts prefer the "return" twin
+    ranked = [c.new for c in generate_candidates(old, new, pick(old, 5), pick(new, 5, 8))[5]]
+    assert ranked == [8, 5]
 
 
 def test_score_is_weighted_sum():

@@ -259,3 +259,35 @@ def test_fallback_candidate():
     assert resolve_conflicts(
         candidates, old_lines, new_lines
     ) == {1: 5, 2: 6}
+
+
+# position tie-breaker: step 2's unchanged lines say where a line should be
+
+from lhdiff.conflicts import position_closeness  # noqa: E402
+from lhdiff.preprocess import preprocess_text  # noqa: E402
+
+COPY = ["a();", "total += 1;", "b();"] + ["}"] * 11   # new lines 1-14: a copy of the code elsewhere
+OLD = preprocess_text("a();\ntotal += 1;\nb();")
+ANCHORS = {1: 15, 3: 19}                              # a() -> new 15, b() -> new 19
+
+
+def test_closeness_is_one_between_the_unchanged_neighbours():
+    closeness = position_closeness(ANCHORS, 19)
+    assert closeness(2, 17) == 1.0
+    assert closeness(2, 2) == pytest.approx(1 / (1 + 13 / 5))  # 13 lines before new 15
+    assert position_closeness({}, 19) is None
+
+
+def test_identical_copy_elsewhere_loses_to_the_line_in_place():
+    new = preprocess_text("\n".join(COPY + ["a();", "extra1();", "total += 1;", "extra2();", "b();"]))
+    candidates = {2: [Candidate(new=2, score=0.9), Candidate(new=17, score=0.9)]}
+    assert resolve_conflicts(candidates, OLD, new) == {2: 2}             # score alone: the copy (1.0 vs 0.86)
+    assert resolve_conflicts(candidates, OLD, new, ANCHORS) == {2: 17}   # stays between a() and b()
+
+
+def test_moved_line_with_a_much_better_score_still_wins():
+    old = preprocess_text("a();\ntotal += compute(alpha, beta);\nb();")
+    new = preprocess_text("\n".join(["a();", "total += compute(alpha, beta);", "b();"] + ["}"] * 11
+                                    + ["a();", "extra1();", "total += compute(gamma);", "extra2();", "b();"]))
+    candidates = {2: [Candidate(new=2, score=0.9), Candidate(new=17, score=0.9)]}
+    assert resolve_conflicts(candidates, old, new, ANCHORS) == {2: 2}    # 1.0 vs 0.68: the bonus can't bridge that

@@ -5,7 +5,8 @@ Runs every step in order and merges their results into one mapping:
     1  preprocess            preprocess.py   normalize each line (case, spaces)
     2  unchanged lines       unchanged.py    difflib: identical lines, same order
     3  candidates            candidates.py   Levenshtein (content) + cosine (context)
-    4  resolve conflicts     conflicts.py    best candidate above the threshold, 1-to-1
+    4  resolve conflicts     conflicts.py    best candidate above the threshold, 1-to-1; close calls go to
+                                             the line that stays between its unchanged neighbours
     4a position refinement   conflicts.py    near-ties go to the line that keeps its neighbours
     4b gap alignment         gaps.py         heavily edited lines paired by position
     5  splits                split.py        one old line -> several new lines
@@ -113,7 +114,7 @@ def track_lines(
     _check_candidates(candidates, left_set, right_set)
 
     # Step 4
-    chosen = steps.conflicts(candidates, old_lines, new_lines) if steps.conflicts else {}
+    chosen = steps.conflicts(candidates, old_lines, new_lines, dict(anchors)) if steps.conflicts else {}
     _check_chosen(chosen, candidates, "Step 4 (conflicts.py)")
 
     # Step 4a
