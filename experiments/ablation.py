@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "evaluation")]
 
 import evaluate as ev  # noqa: E402
+import lhdiff.candidates as candidates  # noqa: E402
 import lhdiff.conflicts as conflicts  # noqa: E402
 import lhdiff.gaps as gaps  # noqa: E402
 import lhdiff.split as split  # noqa: E402
@@ -43,6 +44,9 @@ CONFIGS = [
     ("Without both split rules", {}, {(split, "SPLIT_GUARD"): False, (split, "MIN_SPLIT_IMPROVEMENT"): 0.0}),
     ("Without merge extension", {}, {(split, "MERGE_EXTEND"): False}),
     ("Without duplicate-line context rule", {}, {(conflicts, "DUPLICATE_CONTEXT_MIN"): 0.0}),
+    ("Without step 4 position tie-breaker", {}, {(conflicts, "POSITION_BONUS"): 0.0}),
+    ("Context without rarity weights (plain word counts)", {}, {(candidates, "CONTEXT_IDF"): False}),
+    ("Gap alignment threshold 0.4 (before) instead of 0.35", {}, {(gaps, "GAP_THRESHOLD"): 0.4}),
     ("Gap alignment text floor 0.15 (before) instead of 0.4", {}, {(gaps, "MIN_CONTENT"): 0.15}),
 ]
 

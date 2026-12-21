@@ -2,22 +2,17 @@ dataset,case,old,expected,predicted,status
 professor_eclipse,ASTResolving_v2,114,112,111,change
 professor_eclipse,BuildPathsPropertyPage_v2,63,-1,53,spurious
 professor_eclipse,CPListLabelProvider_v2,149,-1,174,spurious
-professor_eclipse,CPListLabelProvider_v2,153,-1,176,spurious
 professor_eclipse,CompilationUnitDocumentProvider_v2,199,192,188,change
 professor_eclipse,CompilationUnitDocumentProvider_v2,206,-1,199,spurious
 professor_eclipse,DeltaProcessor_v2,2019,-1,2083,spurious
-professor_eclipse,DeltaProcessor_v2,2023,-1,118,spurious
 professor_eclipse,DeltaProcessor_v2,2028,-1,2089,spurious
 professor_eclipse,PluginSearchScope_v2,76,66,71,change
 professor_eclipse,RefreshLocal_v2,92,64 | 65,"64,65",change
 professor_eclipse,RefreshLocal_v2,94,67 | 68,"67,68",change
 professor_eclipse,ResourceCompareInput_v2,83,149,140,change
 professor_eclipse,SaveManager_v2,215,161,-1,eliminate
-professor_eclipse,SaveManager_v2,218,163,-1,eliminate
 professor_eclipse,TabFolder_v2,242,-1,240,spurious
-professor_eclipse,TabFolder_v2,244,244,203,change
 professor_eclipse,TabFolder_v2,246,244,-1,eliminate
-professor_eclipse,TabFolder_v2,248,242,241,change
-professor_eclipse,TabFolder_v2,250,-1,207,spurious
+professor_eclipse,TabFolder_v2,250,-1,246,spurious
 professor_eclipse,TabFolder_v2,251,246,-1,eliminate
 professor_eclipse,asdf_v2,9,-1,7,spurious

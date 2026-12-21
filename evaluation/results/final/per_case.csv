@@ -33,9 +33,9 @@ professor_eclipse,BaseTypes_v5,10,10,0,100.0,4
 professor_eclipse,BaseTypes_v6,10,10,0,100.0,4
 professor_eclipse,BaseTypes_v7,10,10,0,100.0,4
 professor_eclipse,BuildPathsPropertyPage_v2,13,12,1,92.3076923076923,131
-professor_eclipse,CPListLabelProvider_v2,12,10,2,83.33333333333333,189
+professor_eclipse,CPListLabelProvider_v2,12,11,1,91.66666666666667,189
 professor_eclipse,CompilationUnitDocumentProvider_v2,17,15,2,88.23529411764706,395
-professor_eclipse,DeltaProcessor_v2,12,9,3,75.0,2027
+professor_eclipse,DeltaProcessor_v2,12,10,2,83.33333333333333,2027
 professor_eclipse,DialogCustomize_v2,8,8,0,100.0,874
 professor_eclipse,DirectoryDialog_v2,3,3,0,100.0,236
 professor_eclipse,FontData_v2,14,14,0,100.0,288
@@ -48,6 +48,6 @@ professor_eclipse,PluginSearchScope_v2,8,7,1,87.5,100
 professor_eclipse,RefreshLocal_v2,6,4,2,66.66666666666667,96
 professor_eclipse,ResourceCompareInput_v2,15,14,1,93.33333333333333,137
 professor_eclipse,ResourceInfo_v2,13,13,0,100.0,306
-professor_eclipse,SaveManager_v2,6,4,2,66.66666666666667,1515
-professor_eclipse,TabFolder_v2,12,6,6,50.0,598
+professor_eclipse,SaveManager_v2,6,5,1,83.33333333333333,1515
+professor_eclipse,TabFolder_v2,12,8,4,66.66666666666667,598
 professor_eclipse,asdf_v2,6,5,1,83.33333333333333,6

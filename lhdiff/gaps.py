@@ -29,8 +29,8 @@ from typing import Dict, List, Set
 from .candidates import CONTENT_WEIGHT, CONTEXT_WEIGHT, _content_similarity, _context_vectors, _cosine
 from .models import Line
 
-GAP_THRESHOLD = 0.4   # minimum combined similarity to pair two lines in a gap
-MIN_CONTENT = 0.4     # the line text itself must also clear the gap threshold
+GAP_THRESHOLD = 0.35  # minimum combined similarity to pair two lines in a gap (0.30-0.375 all give the same results)
+MIN_CONTENT = 0.4     # and the line text itself must be at least 40% similar
 MAX_CELLS = 250_000   # skip gaps bigger than this many old x new pairs 
 
 _NEG = float("-inf")

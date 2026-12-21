@@ -28,7 +28,7 @@ def fake_steps(candidates=None, chosen=None, refine=None, gaps=None, splits=None
             spy["left"], spy["right"] = left, right
         return candidates or {}
 
-    def conf(cands, old_lines, new_lines):
+    def conf(cands, old_lines, new_lines, anchors=None):
         return dict(chosen or {})
 
     def split(old_lines, new_lines, mapping):
